@@ -1,0 +1,19 @@
+split:
+  test_size: 0.2
+  random_state: 42
+train:
+  random_state: 42
+curve:
+  steps: 10
+hpo:
+  n_estimators:
+    min: 10
+    max: 50
+    step: 10
+  max_depth:
+    min: 1
+    max: 7
+    step: 1
+  n_trials: 10
+gate:
+  min_accuracy: 0.85
