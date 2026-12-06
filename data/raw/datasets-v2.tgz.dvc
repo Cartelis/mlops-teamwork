@@ -1,0 +1,12 @@
+md5: 82cda3f622beca3e351f06a3827a03e7
+frozen: true
+deps:
+- checksum: '45917663773431516749914669900773818236'
+  size: 1142202
+  hash: md5
+  path: https://zenodo.org/records/3952415/files/datasets-v2.tgz
+outs:
+- md5: a67b730067e275da627ed6753586b98e
+  size: 1142202
+  hash: md5
+  path: datasets-v2.tgz

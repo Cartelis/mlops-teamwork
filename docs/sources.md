@@ -13,4 +13,18 @@
 | [Kurso Docker laboratorija](https://github.com/VU-MIF-SE/mlops/blob/main/tutorial/fraud-detection/docs/week3.md) | Sukonstravimas, vykdymas, dydis, CRITICAL patikra ir publikavimo seka. |
 | [Wine](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_wine.html) | Duomenų rinkinys ir požymių aprašas. |
 
+## Duomenys
+
+| Laukas | Reikšmė |
+|---|---|
+| Rinkinys | Propaganda Techniques Corpus (PTC) v2, SemEval-2020 Task 11 |
+| Šaltinis | [Zenodo](https://zenodo.org/records/3952415), DOI 10.5281/zenodo.3952415 |
+| Licencija | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Failas | `data/raw/datasets-v2.tgz`, 1 142 202 B, MD5 `a67b730067e275da627ed6753586b98e` |
+| Gavimas | `dvc import-url` (URL ir hash'as — `data/raw/datasets-v2.tgz.dvc`); atnaujinti: `dvc update data/raw/datasets-v2.tgz.dvc` |
+| Žymės | Tik `train-articles` (371 straipsnis) turi rankines propagandos fragmentų žymes; `dev-articles` žymių neturi ir nenaudojami |
+| Citata | G. Da San Martino et al. SemEval-2020 Task 11: Detection of Propaganda Techniques in News Articles. SemEval 2020. [arXiv:2009.02696](https://arxiv.org/abs/2009.02696) |
+
+Tekstai — vieši naujienų straipsniai (juose gali būti viešų asmenų vardų); papildomų asmens duomenų nerenkame.
+
 Kurso fraud detection duomenys nenaudojami. Referencinė infrastruktūra — CPU ir kind.
