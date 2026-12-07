@@ -31,8 +31,8 @@ spec:
               mountPath: /mnt/locust/scripts/locustfile.py
               subPath: locustfile.py
             - name: locust-files
-              mountPath: /mnt/locust/examples/wine.json
-              subPath: wine.json
+              mountPath: /mnt/locust/examples/propaganda.json
+              subPath: propaganda.json
       volumes:
         - name: locust-files
           configMap:

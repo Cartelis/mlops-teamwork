@@ -9,7 +9,7 @@
 !models/
 !models/model.pkl
 !examples/
-!examples/wine.json
+!examples/propaganda.json
 !docker/Dockerfile.train
 !pyproject.toml
 !uv.lock

@@ -11,8 +11,8 @@ FROM base AS runtime
 ARG GIT_COMMIT=uncommitted
 ARG SOURCE_SHA256
 LABEL org.opencontainers.image.revision=$GIT_COMMIT
-LABEL org.opencontainers.image.source="https://github.com/UPovilas/mlops-u1"
-LABEL lt.vu.wine.source-sha256=$SOURCE_SHA256
+LABEL org.opencontainers.image.source="https://github.com/Cartelis/mlops-teamwork"
+LABEL lt.vu.propaganda.source-sha256=$SOURCE_SHA256
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -21,7 +21,7 @@ COPY --from=builder /opt/venv /opt/venv
 COPY src/predict.py /app/src/predict.py
 COPY src/serve.py /app/src/serve.py
 COPY src/common.py /app/src/common.py
-COPY examples/wine.json /app/examples/wine.json
+COPY examples/propaganda.json /app/examples/propaganda.json
 RUN /usr/local/bin/python -m pip uninstall -y pip \
     && rm -rf /usr/local/lib/python3.12/ensurepip \
     && useradd --uid 10001 --create-home appuser

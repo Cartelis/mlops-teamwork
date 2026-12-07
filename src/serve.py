@@ -1,21 +1,31 @@
-"""Inference API: loads the @champion model from the MLflow registry once at startup."""
+"""Inference API: loads the @champion model from the MLflow registry once at startup.
+
+If the model cannot be loaded the process exits (fail fast), so the pod never becomes
+ready and Kubernetes keeps sending traffic to the old pods.
+"""
 import os
+from typing import Annotated
 
 import mlflow
-import numpy as np
-import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
+from pydantic import BaseModel, Field, StringConstraints
 
 from common import connect_tracking
 
 connect_tracking()
 
 MODEL_URI = os.environ.get("MODEL_URI", "models:/propaganda-classifier@champion")
+MAX_TEXTS = 64      # one request = at most one page of moderator work
+MAX_CHARS = 2000    # PTC sentences: p95 ≈ 47 words, longest ≈ 130 words
 
 model = mlflow.sklearn.load_model(MODEL_URI)
+app = FastAPI(title="Propaganda detection API")
 
-COLUMNS = list(model.feature_names_in_)
-app = FastAPI()
+Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_CHARS)]
+
+
+class PredictRequest(BaseModel):
+    texts: list[Text] = Field(min_length=1, max_length=MAX_TEXTS)
 
 
 @app.get("/health")
@@ -24,13 +34,13 @@ def health():
 
 
 @app.post("/predict")
-def predict(records: list[dict]):
-    if not records or any(set(record) != set(COLUMNS) for record in records):
-        raise HTTPException(422, "Each record must contain exactly the 13 model features.")
-    try:
-        features = pd.DataFrame(records, columns=COLUMNS).astype("float64")
-    except (TypeError, ValueError):
-        raise HTTPException(422, "Feature values must be numeric.")
-    if not np.isfinite(features.to_numpy()).all():
-        raise HTTPException(422, "Feature values must be finite and not missing.")
-    return {"predictions": model.predict(features).tolist()}
+def predict(request: PredictRequest):
+    # Invalid input never reaches this line: pydantic answers 422 with the reason.
+    probabilities = model.predict_proba(request.texts)[:, 1]
+    return {
+        "model_uri": MODEL_URI,
+        "predictions": [
+            {"label": int(p >= 0.5), "propaganda_probability": round(float(p), 4)}
+            for p in probabilities
+        ],
+    }

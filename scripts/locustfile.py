@@ -1,10 +1,10 @@
-"""Load test for the inference API: N concurrent users POST examples/wine.json to /predict."""
+"""Load test for the inference API: N concurrent users POST examples/propaganda.json to /predict."""
 import json
 from pathlib import Path
 
 from locust import HttpUser, between, task
 
-EXAMPLE = json.loads((Path(__file__).resolve().parents[1] / "examples/wine.json").read_text())
+EXAMPLE = json.loads((Path(__file__).resolve().parents[1] / "examples/propaganda.json").read_text())
 
 
 class ApiUser(HttpUser):

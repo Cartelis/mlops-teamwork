@@ -75,7 +75,7 @@ PY
     ;;
   load)
     # Locust inside the cluster -> Service propaganda-api spreads requests over all HPA pods
-    k create configmap locust-files --from-file=scripts/locustfile.py --from-file=examples/wine.json --dry-run=client -o yaml | k apply -f -
+    k create configmap locust-files --from-file=scripts/locustfile.py --from-file=examples/propaganda.json --dry-run=client -o yaml | k apply -f -
     k delete job propaganda-load --ignore-not-found
     k apply -f k8s/locust-job.yaml
     k wait --for=condition=complete job/propaganda-load --timeout=300s || true

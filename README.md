@@ -113,7 +113,7 @@ uv run --frozen python scripts/scan-image.py
 
 `docker/Dockerfile` — inferencijos CLI: nuskaito JSON, išveda prognozes ir baigia darbą.
 Viduje modelis ir ta pati scikit-learn versija kaip mokant, vartotojas `10001`.
-Be argumentų naudoja `examples/wine.json`; savo failui:
+Be argumentų naudoja `examples/propaganda.json`; savo failui:
 
 ```bash
 docker run --rm --network none -v /absolute/path/input.json:/input.json:ro IMAGE --input /input.json
@@ -161,7 +161,7 @@ Gyvas keitimas: pakeisti `params.yaml` (pvz. `hpo.n_trials` ar `gate.min_accurac
 ```bash
 .state/bin/kubectl --kubeconfig .state/kubeconfig -n propaganda port-forward svc/propaganda-api 8000:80
 curl localhost:8000/health
-curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d @examples/wine.json
+curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d @examples/propaganda.json
 ```
 Modelis: `models:/propaganda-classifier@champion`, kraunamas starto metu.
 
