@@ -57,7 +57,7 @@ sample = pd.DataFrame(json.loads((root / "examples/wine.json").read_text()), col
 assert predicted == loaded.predict(sample).tolist()
 assert image["user"] not in {"", "0", "root", "0:0"}
 records = json.loads((root / "examples/wine.json").read_text())
-with tempfile.TemporaryDirectory(prefix="wine-u1-input-") as directory:
+with tempfile.TemporaryDirectory(prefix="propaganda-input-") as directory:
     input_path = Path(directory) / "input.json"
     reordered = [{key: record[key] for key in reversed(list(record))} for record in records]
     input_path.write_text(json.dumps(reordered))

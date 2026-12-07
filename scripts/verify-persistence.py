@@ -15,7 +15,7 @@ if uri != "http://127.0.0.1:5002":
 mlflow.set_tracking_uri(uri)
 client = mlflow.MlflowClient()
 run_id = json.loads((root / "docs/runs.json").read_text())[0]["run_id"]
-kube = [str(root / ".state/bin/kubectl"), "--kubeconfig", str(root / ".state/kubeconfig"), "-n", "wine-u1"]
+kube = [str(root / ".state/bin/kubectl"), "--kubeconfig", str(root / ".state/kubeconfig"), "-n", "propaganda"]
 
 
 def pod(app):
@@ -34,7 +34,7 @@ def snapshot(destination):
     return {"run_id": run_id, "params": dict(run.data.params), "metrics": dict(run.data.metrics), "provenance_sha256": hashlib.sha256(provenance.read_bytes()).hexdigest(), "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "model_files": model_hashes}
 
 
-with tempfile.TemporaryDirectory(prefix="wine-u1-persistence-") as directory:
+with tempfile.TemporaryDirectory(prefix="propaganda-persistence-") as directory:
     work = Path(directory)
     before = snapshot(work / "before")
     pod_ids = {}

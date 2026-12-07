@@ -5,7 +5,7 @@ import mlflow
 
 from common import ROOT, connect_tracking
 
-MODEL_NAME = "wine-classifier"
+MODEL_NAME = "propaganda-classifier"
 ALIAS = "champion"
 METRIC = "accuracy"
 

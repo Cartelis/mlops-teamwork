@@ -1,5 +1,5 @@
 [project]
-name = "wine-mlops-u1"
+name = "propaganda-mlops"
 version = "0.1.0"
 description = "U1: reproducible Wine classification experiments with DVC and MLflow"
 requires-python = ">=3.12,<3.13"

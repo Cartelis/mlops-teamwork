@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: wine-api
-  namespace: wine-u1
+  name: propaganda-api
+  namespace: propaganda
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: wine-api
+      app: propaganda-api
   template:
     metadata:
       labels:
-        app: wine-api
+        app: propaganda-api
     spec:
       containers:
         - name: api
-          image: wine-api:dev
+          image: propaganda-api:dev
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
@@ -23,7 +23,7 @@ spec:
             - name: MLFLOW_TRACKING_URI
               value: http://mlflow:5000
             - name: MODEL_URI
-              value: models:/wine-classifier@champion
+              value: models:/propaganda-classifier@champion
           resources:
             requests:
               cpu: 100m
@@ -41,11 +41,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: wine-api
-  namespace: wine-u1
+  name: propaganda-api
+  namespace: propaganda
 spec:
   selector:
-    app: wine-api
+    app: propaganda-api
   ports:
     - port: 80
       targetPort: 8000

@@ -10,7 +10,7 @@ from common import connect_tracking
 
 connect_tracking()
 
-MODEL_URI = os.environ.get("MODEL_URI", "models:/wine-classifier@champion")
+MODEL_URI = os.environ.get("MODEL_URI", "models:/propaganda-classifier@champion")
 
 model = mlflow.sklearn.load_model(MODEL_URI)
 

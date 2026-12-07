@@ -8,18 +8,18 @@ KUBECTL="$ROOT/.state/bin/kubectl"
 if [ ! -x "$KUBECTL" ]; then
   bash scripts/install-tools.sh
 fi
-k() { "$KUBECTL" --kubeconfig "$KUBECONFIG_FILE" -n wine-u1 "$@"; }
+k() { "$KUBECTL" --kubeconfig "$KUBECONFIG_FILE" -n propaganda "$@"; }
 
 case "${1:-status}" in
   up)
     docker info >/dev/null
-    if ! kind get clusters 2>/dev/null | grep -qx wine-u1; then
-      kind create cluster --name wine-u1 --config k8s/kind-config.yaml --kubeconfig "$KUBECONFIG_FILE" --wait 120s
+    if ! kind get clusters 2>/dev/null | grep -qx propaganda; then
+      kind create cluster --name propaganda --config k8s/kind-config.yaml --kubeconfig "$KUBECONFIG_FILE" --wait 120s
     else
-      kind export kubeconfig --name wine-u1 --kubeconfig "$KUBECONFIG_FILE"
+      kind export kubeconfig --name propaganda --kubeconfig "$KUBECONFIG_FILE"
     fi
-    docker build -f docker/Dockerfile.mlflow -t wine-u1-mlflow:3.15.2 .
-    kind load docker-image wine-u1-mlflow:3.15.2 --name wine-u1
+    docker build -f docker/Dockerfile.mlflow -t propaganda-mlflow:3.15.2 .
+    kind load docker-image propaganda-mlflow:3.15.2 --name propaganda
     k apply -f k8s/namespace.yaml
     if ! k get secret postgres >/dev/null 2>&1; then
       if [ ! -f .state/cluster/postgres.env ]; then
@@ -63,24 +63,24 @@ PY
     # params.yaml (Git) -> ConfigMap train-params -> mounted into the Job as /app/params.yaml
     k create configmap train-params --from-file=params.yaml --dry-run=client -o yaml | k apply -f -
     k apply -f k8s/train-config.yaml
-    k delete job wine-train --ignore-not-found
+    k delete job propaganda-train --ignore-not-found
     k apply -f k8s/train-job.yaml
     for _ in $(seq 1 120); do
-      state=$(k get job wine-train -o jsonpath='{.status.conditions[?(@.status=="True")].type}')
+      state=$(k get job propaganda-train -o jsonpath='{.status.conditions[?(@.status=="True")].type}')
       case "$state" in *Complete*|*Failed*) break ;; esac
       sleep 5
     done
-    k logs job/wine-train | grep -E '^(hpo|gate|register):' || true
+    k logs job/propaganda-train | grep -E '^(hpo|gate|register):' || true
     case "$state" in *Complete*) ;; *) echo "train job: ${state:-timeout}" >&2; exit 1 ;; esac
     ;;
   load)
-    # Locust inside the cluster -> Service wine-api spreads requests over all HPA pods
+    # Locust inside the cluster -> Service propaganda-api spreads requests over all HPA pods
     k create configmap locust-files --from-file=scripts/locustfile.py --from-file=examples/wine.json --dry-run=client -o yaml | k apply -f -
-    k delete job wine-load --ignore-not-found
+    k delete job propaganda-load --ignore-not-found
     k apply -f k8s/locust-job.yaml
-    k wait --for=condition=complete job/wine-load --timeout=300s || true
-    k logs job/wine-load | tail -12
-    k get hpa wine-api
+    k wait --for=condition=complete job/propaganda-load --timeout=300s || true
+    k logs job/propaganda-load | tail -12
+    k get hpa propaganda-api
     ;;
   status)
     k get pods,deployments,services,pvc

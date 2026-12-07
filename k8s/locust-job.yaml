@@ -1,8 +1,8 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: wine-load
-  namespace: wine-u1
+  name: propaganda-load
+  namespace: propaganda
 spec:
   backoffLimit: 0
   template:
@@ -25,7 +25,7 @@ spec:
             - 120s
             - --only-summary
             - -H
-            - http://wine-api
+            - http://propaganda-api
           volumeMounts:
             - name: locust-files
               mountPath: /mnt/locust/scripts/locustfile.py

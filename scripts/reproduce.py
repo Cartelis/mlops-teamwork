@@ -26,7 +26,7 @@ if not uri.startswith(("http://", "https://")):
     raise SystemExit("Set MLFLOW_TRACKING_URI to the server containing the original run.")
 mlflow.set_tracking_uri(uri)
 original = mlflow.get_run(args.run_id)
-with tempfile.TemporaryDirectory(prefix="wine-u1-reproduce-") as directory:
+with tempfile.TemporaryDirectory(prefix="propaganda-reproduce-") as directory:
     work = Path(directory)
     downloaded = mlflow.artifacts.download_artifacts(run_id=args.run_id, artifact_path="provenance.json", dst_path=str(work / "download"))
     provenance = json.loads(Path(downloaded).read_text())

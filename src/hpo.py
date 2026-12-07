@@ -13,7 +13,7 @@ def main():
     connect_tracking()
     cfg = params()
     hpo = cfg["hpo"]
-    mlflow.set_experiment(os.environ.get("MLFLOW_EXPERIMENT_NAME", "wine-u1"))
+    mlflow.set_experiment(os.environ.get("MLFLOW_EXPERIMENT_NAME", "propaganda"))
     mlflow.enable_system_metrics_logging()
     mlflow.set_system_metrics_sampling_interval(1)
     train = pd.read_csv(ROOT / "data/processed/train.csv")

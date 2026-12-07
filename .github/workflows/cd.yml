@@ -18,7 +18,7 @@ jobs:
       - name: Cluster access
         run: |
           mkdir -p .state/cluster
-          kind export kubeconfig --name wine-u1 --kubeconfig .state/kubeconfig
+          kind export kubeconfig --name propaganda --kubeconfig .state/kubeconfig
           bash scripts/install-tools.sh
       - name: Data from DVC
         env:
@@ -29,14 +29,14 @@ jobs:
           uv run dvc pull data/raw/wine.csv
       - name: Train in cluster (Job) + quality gate
         run: |
-          docker build -f docker/Dockerfile.train --build-arg GIT_COMMIT="$GITHUB_SHA" -t wine-train:dev .
-          kind load docker-image wine-train:dev --name wine-u1
+          docker build -f docker/Dockerfile.train --build-arg GIT_COMMIT="$GITHUB_SHA" -t propaganda-train:dev .
+          kind load docker-image propaganda-train:dev --name propaganda
           bash scripts/cluster.sh train
       - name: Deploy API with new @champion
         run: |
           TAG="sha-${GITHUB_SHA::12}"
-          docker build -f docker/Dockerfile --build-arg GIT_COMMIT="$GITHUB_SHA" -t "wine-api:$TAG" .
-          kind load docker-image "wine-api:$TAG" --name wine-u1
-          K=".state/bin/kubectl -n wine-u1"
-          $K set image deployment/wine-api api="wine-api:$TAG"
-          $K rollout status deployment/wine-api --timeout=180s
+          docker build -f docker/Dockerfile --build-arg GIT_COMMIT="$GITHUB_SHA" -t "propaganda-api:$TAG" .
+          kind load docker-image "propaganda-api:$TAG" --name propaganda
+          K=".state/bin/kubectl -n propaganda"
+          $K set image deployment/propaganda-api api="propaganda-api:$TAG"
+          $K rollout status deployment/propaganda-api --timeout=180s

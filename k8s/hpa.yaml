@@ -1,13 +1,13 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: wine-api
-  namespace: wine-u1
+  name: propaganda-api
+  namespace: propaganda
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: wine-api
+    name: propaganda-api
   minReplicas: 1
   maxReplicas: 3
   metrics:

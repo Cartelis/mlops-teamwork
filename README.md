@@ -37,7 +37,7 @@ ir patikrina jo SHA256. Visos komandos vykdomos projekto šaknyje.
    bash scripts/cluster.sh up
    ```
 
-   Sukuriamas kind klasteris `wine-u1`, namespace `wine-u1`, PostgreSQL ir MLflow.
+   Sukuriamas kind klasteris `propaganda`, namespace `propaganda`, PostgreSQL ir MLflow.
    Komandą galima kartoti — PVC ir duomenys išlieka.
 
 3. Atskirame terminale paleisti port-forward ir palikti veikti:
@@ -61,7 +61,7 @@ Jei projektas gautas ZIP archyvu (be `.git`), prieš 1 žingsnį paleisti `git i
 
 | Kas | Kur |
 |---|---|
-| MLflow UI | http://127.0.0.1:5002, eksperimentas `wine-u1` |
+| MLflow UI | http://127.0.0.1:5002, eksperimentas `propaganda` |
 | Run'ų sąrašas su parametrais ir metrikomis | `docs/runs.json` |
 | Paskutinio `dvc repro` metrikos | `metrics.json` |
 | Klasterio būsena | `bash scripts/cluster.sh status` |
@@ -138,7 +138,7 @@ uv run --frozen python scripts/reports.py
 
 `bash scripts/publish.sh` (tik su švaria Git būsena) pakartoja mokymus, sukuria ir
 nuskenuoja `sha-<commit>` vaizdą ir įkelia jį į GHCR. `scripts/package.py` sukuria
-`dist/wine-u1.zip` be aplinkos, cache ir prisijungimų.
+`dist/propaganda.zip` be aplinkos, cache ir prisijungimų.
 
 ## U2: registras, Job, API, CI/CD
 
@@ -159,11 +159,11 @@ Gyvas keitimas: pakeisti `params.yaml` (pvz. `hpo.n_trials` ar `gate.min_accurac
 
 **API:**
 ```bash
-.state/bin/kubectl --kubeconfig .state/kubeconfig -n wine-u1 port-forward svc/wine-api 8000:80
+.state/bin/kubectl --kubeconfig .state/kubeconfig -n propaganda port-forward svc/propaganda-api 8000:80
 curl localhost:8000/health
 curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d @examples/wine.json
 ```
-Modelis: `models:/wine-classifier@champion`, kraunamas starto metu.
+Modelis: `models:/propaganda-classifier@champion`, kraunamas starto metu.
 
 **Apkrovos testas ir HPA:** `bash scripts/cluster.sh load` (Locust Job klasteryje, 40 vartotojų,
 HPA 1–3 Pod'ai). Lokalus variantas per port-forward:
@@ -175,12 +175,12 @@ HPO ribas ir `curve.steps` nustatyti į 1 (vienas kelmas, accuracy ≈ 0.64 < 0.
 
 **Rollback:**
 ```bash
-MLFLOW_TRACKING_URI=http://127.0.0.1:5002 uv run python -c "import mlflow; mlflow.MlflowClient().set_registered_model_alias('wine-classifier', 'champion', '<versija>')"
-.state/bin/kubectl --kubeconfig .state/kubeconfig -n wine-u1 rollout restart deployment/wine-api
+MLFLOW_TRACKING_URI=http://127.0.0.1:5002 uv run python -c "import mlflow; mlflow.MlflowClient().set_registered_model_alias('propaganda-classifier', 'champion', '<versija>')"
+.state/bin/kubectl --kubeconfig .state/kubeconfig -n propaganda rollout restart deployment/propaganda-api
 ```
 
-**Kur žiūrėti:** MLflow UI http://127.0.0.1:5002 — Experiments `wine-u1` (run'ai `hpo` su
-`trial-N`, `rf-n…`), Models → `wine-classifier` (`@champion`). U2 matavimai: `mlops-u1` repo, `docs/load/`.
+**Kur žiūrėti:** MLflow UI http://127.0.0.1:5002 — Experiments `propaganda` (run'ai `hpo` su
+`trial-N`, `rf-n…`), Models → `propaganda-classifier` (`@champion`). U2 matavimai: `mlops-u1` repo, `docs/load/`.
 
 ## Struktūra
 

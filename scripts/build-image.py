@@ -11,7 +11,7 @@ from common import source_commit, source_snapshot
 _, source_hash, dirty = source_snapshot()
 commit = source_commit()
 tag = f"worktree-{source_hash[:12]}" if dirty or commit == "uncommitted" else f"sha-{commit[:12]}"
-image = f"wine-u1-inference:{tag}"
+image = f"propaganda-api:{tag}"
 subprocess.run(["docker", "build", "-f", "docker/Dockerfile", "--build-arg", f"GIT_COMMIT={commit}", "--build-arg", f"SOURCE_SHA256={source_hash}", "-t", image, "."], cwd=root, check=True)
 inspection = json.loads(subprocess.check_output(["docker", "image", "inspect", image], text=True))[0]
 result = subprocess.check_output(["docker", "run", "--rm", "--read-only", "--network", "none", "--cap-drop=ALL", "--security-opt", "no-new-privileges", image], text=True)

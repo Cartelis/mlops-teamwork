@@ -28,7 +28,7 @@ def main():
     cfg = params()
     commit = source_commit()
     source, source_hash, dirty = source_snapshot()
-    experiment = os.environ.get("MLFLOW_EXPERIMENT_NAME", "wine-u1")
+    experiment = os.environ.get("MLFLOW_EXPERIMENT_NAME", "propaganda")
     mlflow.set_experiment(experiment)
     mlflow.enable_system_metrics_logging()
     mlflow.set_system_metrics_sampling_interval(1)
@@ -49,7 +49,7 @@ def main():
         mlflow.set_tags({"git_commit": commit, "data_sha256": provenance["data_sha256"], "source_sha256": source_hash, "git_dirty": str(dirty).lower(), "model_family": "RandomForestClassifier", "seed.split": str(cfg["split"]["random_state"]), "seed.train": str(cfg["train"]["random_state"])})
         if os.environ.get("REPRODUCES_RUN_ID"):
             mlflow.set_tag("reproduces", os.environ["REPRODUCES_RUN_ID"])
-        mlflow.log_input(mlflow.data.from_pandas(train, targets="target", name="wine-train"), context="training")
+        mlflow.log_input(mlflow.data.from_pandas(train, targets="target", name="propaganda-train"), context="training")
         start = time.perf_counter()
         model = RandomForestClassifier(**best_params, random_state=cfg["train"]["random_state"], n_jobs=1, warm_start=True, oob_score=True)
         model.set_params(n_estimators=best_params["n_estimators"])

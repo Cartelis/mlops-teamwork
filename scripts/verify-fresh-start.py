@@ -10,13 +10,13 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 started = time.perf_counter()
-with tempfile.TemporaryDirectory(prefix="wine-u1-fresh-") as directory:
+with tempfile.TemporaryDirectory(prefix="propaganda-fresh-") as directory:
     work = Path(directory)
-    with zipfile.ZipFile(root / "dist/wine-u1.zip") as package:
+    with zipfile.ZipFile(root / "dist/propaganda.zip") as package:
         package.extractall(work)
-    project = work / "wine-u1"
+    project = work / "propaganda"
     shutil.copytree(root / ".git", project / ".git")
-    env = dict(os.environ, MLFLOW_TRACKING_URI="http://127.0.0.1:5002", MLFLOW_EXPERIMENT_NAME="wine-u1-fresh-start")
+    env = dict(os.environ, MLFLOW_TRACKING_URI="http://127.0.0.1:5002", MLFLOW_EXPERIMENT_NAME="propaganda-fresh-start")
     env.pop("VIRTUAL_ENV", None)
     env.pop("UV_PROJECT_ENVIRONMENT", None)
     def run(command):

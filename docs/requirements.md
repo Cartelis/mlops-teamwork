@@ -12,9 +12,9 @@ Duomenys: scikit-learn Wine, 178 įrašai. Mokymas CPU, Random Forest.
 | FR-3 | Atkurti pasirinktą istorinį run'ą. | Kodo ir duomenų hash'ai, istorinis uv.lock, metrikų palyginimas. |
 | FR-4 | Pateikti paleidžiamą inferencijos konteinerį. | JSON įvestis ir prognozės; netinkama schema atmetama. |
 | FR-5 | Hiperparametrų paieška kaip tėvinis MLflow run'as su ≥5 nested bandymais. | `src/hpo.py`, Optuna, 10 bandymų; OOB tikslas. |
-| FR-6 | Įvertintas modelis registruojamas `wine-classifier`; `@champion` perkeliamas tik jei accuracy ≥ dabartinio. | `src/register.py`; versijos v1–v8. |
+| FR-6 | Įvertintas modelis registruojamas `propaganda-classifier`; `@champion` perkeliamas tik jei accuracy ≥ dabartinio. | `src/register.py`; versijos v1–v8. |
 | FR-7 | Mokymas vyksta K8s Job klasteryje; parametrai per ConfigMap, prisijungimai per Secret (ne Git'e). | `k8s/train-job.yaml`, Job `Complete`. |
-| FR-8 | Inferencijos API klasteryje (`/health`, `/predict`) krauna `models:/wine-classifier@champion`. | `k8s/api.yaml`, `src/serve.py`. |
+| FR-8 | Inferencijos API klasteryje (`/health`, `/predict`) krauna `models:/propaganda-classifier@champion`. | `k8s/api.yaml`, `src/serve.py`. |
 | FR-9 | CI: ruff + pytest + API vaizdo build/push į GHCR. | `.github/workflows/ci.yml`, žalias. |
 | FR-10 | CD su kokybės vartu: blogas modelis neregistruojamas ir nediegiamas; rollback per `@champion`. | `.github/workflows/cd.yml`; žalias ir raudonas paleidimai. |
 
