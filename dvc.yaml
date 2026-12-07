@@ -4,8 +4,9 @@ stages:
     deps:
       - src/common.py
       - src/prepare.py
-      - data/raw/wine.csv
+      - data/raw/datasets-v2.tgz
     params:
+      - prepare.min_words
       - split.test_size
       - split.random_state
     outs:
