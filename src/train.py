@@ -10,7 +10,6 @@ import mlflow
 import mlflow.sklearn
 import pandas as pd
 import sklearn
-from sklearn.ensemble import RandomForestClassifier
 
 from common import (
     ROOT,
@@ -21,6 +20,9 @@ from common import (
     source_snapshot,
     write_json,
 )
+from model import build
+
+RAW = "data/raw/datasets-v2.tgz"
 
 
 def main():
@@ -33,36 +35,32 @@ def main():
     mlflow.enable_system_metrics_logging()
     mlflow.set_system_metrics_sampling_interval(1)
     train = pd.read_csv(ROOT / "data/processed/train.csv")
-    x, y = train.drop(columns="target").astype("float64"), train["target"]
+    x, y = train["text"], train["label"]
     provenance = {
         "git_commit": commit,
         "params": cfg,
-        "data_sha256": sha256(ROOT / "data/raw/wine.csv"),
+        "data_sha256": sha256(ROOT / RAW),
         "sklearn_version": sklearn.__version__,
         "source_sha256": source_hash,
         "git_dirty": dirty,
     }
     best_params = json.loads((ROOT / "models/best_params.json").read_text())
-    with mlflow.start_run(run_name=f"rf-n{best_params['n_estimators']}-d{best_params['max_depth']}") as run:
+    with mlflow.start_run(run_name=f"tfidf-lr-C{best_params['C']:.3g}-ng{best_params['ngram_max']}") as run:
         mlflow.log_params({f"{section}.{key}": value for section, values in cfg.items() for key, value in values.items()})
         mlflow.log_params({f"best_{key}": value for key, value in best_params.items()})
-        mlflow.set_tags({"git_commit": commit, "data_sha256": provenance["data_sha256"], "source_sha256": source_hash, "git_dirty": str(dirty).lower(), "model_family": "RandomForestClassifier", "seed.split": str(cfg["split"]["random_state"]), "seed.train": str(cfg["train"]["random_state"])})
+        mlflow.set_tags({"git_commit": commit, "data_sha256": provenance["data_sha256"], "source_sha256": source_hash, "git_dirty": str(dirty).lower(), "model_family": "TfidfVectorizer+LogisticRegression", "seed.split": str(cfg["split"]["random_state"]), "seed.train": str(cfg["train"]["random_state"])})
         if os.environ.get("REPRODUCES_RUN_ID"):
             mlflow.set_tag("reproduces", os.environ["REPRODUCES_RUN_ID"])
-        mlflow.log_input(mlflow.data.from_pandas(train, targets="target", name="propaganda-train"), context="training")
+        mlflow.log_input(mlflow.data.from_pandas(train, targets="label", name="propaganda-train"), context="training")
         start = time.perf_counter()
-        model = RandomForestClassifier(**best_params, random_state=cfg["train"]["random_state"], n_jobs=1, warm_start=True, oob_score=True)
-        model.set_params(n_estimators=best_params["n_estimators"])
-        for step in range(cfg["curve"]["steps"], best_params["n_estimators"] + 1, cfg["curve"]["steps"]):
-            model.set_params(n_estimators=step)
-            model.fit(x, y)
-            mlflow.log_metric("oob_score", model.oob_score_, step=step)
+        model = build(**best_params, random_state=cfg["train"]["random_state"])
+        model.fit(x, y)
+        mlflow.log_metric("vocabulary_size", len(model.named_steps["tfidf"].vocabulary_))
         mlflow.log_metric("train_seconds", time.perf_counter() - start)
         (ROOT / "models").mkdir(exist_ok=True)
         joblib.dump(model, ROOT / "models/model.pkl")
         mlflow.sklearn.log_model(
-            model, name="model", input_example=x.head(3),
-            skops_trusted_types=["sklearn.tree._tree.Tree"],
+            model, name="model", input_example=x.head(3).tolist(),
             pip_requirements=[f"scikit-learn=={sklearn.__version__}", f"pandas=={pd.__version__}", f"joblib=={joblib.__version__}"],
         )
         mlflow.log_dict(provenance, "provenance.json")

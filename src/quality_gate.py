@@ -6,13 +6,13 @@ from common import ROOT, params
 
 
 def main():
-    accuracy = json.loads((ROOT / "metrics.json").read_text())["accuracy"]
-    threshold = params()["gate"]["min_accuracy"]
-    if accuracy < threshold:
-        print(f"gate: fail accuracy={accuracy:.4f} < threshold={threshold:.4f}")
+    f1 = json.loads((ROOT / "metrics.json").read_text())["f1"]
+    threshold = params()["gate"]["min_f1"]
+    if f1 < threshold:
+        print(f"gate: fail f1={f1:.4f} < threshold={threshold:.4f}")
         sys.exit(1)
     else:
-        print(f"gate: pass accuracy={accuracy:.4f} >= threshold={threshold:.4f}")
+        print(f"gate: pass f1={f1:.4f} >= threshold={threshold:.4f}")
 
 
 if __name__ == "__main__":

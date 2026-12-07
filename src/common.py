@@ -46,7 +46,7 @@ def source_commit():
 
 
 def source_snapshot():
-    files = [ROOT / name for name in ["params.yaml", "pyproject.toml", "uv.lock", "dvc.yaml", ".python-version", "data/raw/wine.csv", "data/raw/wine.csv.dvc"]]
+    files = [ROOT / name for name in ["params.yaml", "pyproject.toml", "uv.lock", "dvc.yaml", ".python-version", "data/raw/datasets-v2.tgz.dvc"]]
     for directory in ["src", "scripts", "docker", "k8s", "examples"]:
         files.extend(path for path in (ROOT / directory).rglob("*") if path.is_file() and not path.is_symlink() and "__pycache__" not in path.parts and path.suffix != ".pyc" and path.name != ".DS_Store" and not path.name.startswith("._"))
     content = io.BytesIO()
@@ -60,6 +60,6 @@ def source_snapshot():
                 with path.open("rb") as stream:
                     archive.addfile(info, stream)
     data = content.getvalue()
-    status = subprocess.run(["git", "status", "--porcelain", "--", "src", "scripts", "docker", "k8s", "examples", ".python-version", "params.yaml", "pyproject.toml", "uv.lock", "dvc.yaml", "data/raw/wine.csv.dvc"], cwd=ROOT, capture_output=True, text=True)
+    status = subprocess.run(["git", "status", "--porcelain", "--", "src", "scripts", "docker", "k8s", "examples", ".python-version", "params.yaml", "pyproject.toml", "uv.lock", "dvc.yaml", "data/raw/datasets-v2.tgz.dvc"], cwd=ROOT, capture_output=True, text=True)
     dirty = status.returncode != 0 or bool(status.stdout.strip())
     return data, hashlib.sha256(data).hexdigest(), dirty

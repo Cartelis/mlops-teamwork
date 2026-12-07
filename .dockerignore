@@ -16,5 +16,5 @@
 !.python-version
 !params.yaml
 !dvc.yaml
-!data/raw/wine.csv
-!data/raw/wine.csv.dvc
+!data/raw/datasets-v2.tgz
+!data/raw/datasets-v2.tgz.dvc

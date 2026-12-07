@@ -1,6 +1,6 @@
 {
-  "experiment": "wine-u1",
-  "git_commit": "294babb9f93d11a7eba00e4daabc39daa816c55a",
-  "run_id": "37399e2f3ebb4e6db0f2e95d0d641430",
-  "source_sha256": "65c5720612c4e0a057f7bb56202ec6d58797091b319b6284ee0ce9958f7184bd"
+  "experiment": "propaganda",
+  "git_commit": "394db5e860e1293d72cc644918102fac98ebfaf4",
+  "run_id": "3dfa9cb662dc4903bf14875195128608",
+  "source_sha256": "dbc7619b28a79085288323fe44f64d499e1aae70b592b4ac3f06ae4b835665f5"
 }

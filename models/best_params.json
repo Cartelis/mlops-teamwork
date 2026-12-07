@@ -1,4 +1,6 @@
 {
-  "max_depth": 4,
-  "n_estimators": 50
+  "C": 0.5987474910461401,
+  "max_features": 35000,
+  "min_df": 1,
+  "ngram_max": 1
 }

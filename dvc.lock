@@ -3,144 +3,165 @@ stages:
   prepare:
     cmd: python src/prepare.py
     deps:
-    - path: data/raw/wine.csv
+    - path: data/raw/datasets-v2.tgz
       hash: md5
-      md5: 2925c4a8cd201c79d97d3d283429ef23
-      size: 12261
+      md5: a67b730067e275da627ed6753586b98e
+      size: 1142202
     - path: src/common.py
       hash: md5
-      md5: c5e06e9ec6c2bdd5011571230105a948
-      size: 2636
+      md5: 3fb1e00cabfcdde5f8bf974e20a135c7
+      size: 2629
     - path: src/prepare.py
       hash: md5
-      md5: 1bc39f33a32a17bfbf7cfc5b3cb4867e
-      size: 642
+      md5: e2bf0e198f7c21ba363653bfaf900714
+      size: 2832
     params:
       params.yaml:
+        prepare.min_words: 3
         split.random_state: 42
         split.test_size: 0.2
     outs:
     - path: data/processed/test.csv
       hash: md5
-      md5: f9747882339c7a11ad01c46e43bd9007
-      size: 2615
+      md5: e66f7bdd485583eb7fc4f16b17772510
+      size: 410253
     - path: data/processed/train.csv
       hash: md5
-      md5: 5ac769d42b290244ccdd91b8a01dddca
-      size: 9823
+      md5: 072a6c615bfdaa2bbedd678968f12baf
+      size: 1644626
   train:
     cmd: python src/train.py
     deps:
     - path: data/processed/train.csv
       hash: md5
-      md5: 5ac769d42b290244ccdd91b8a01dddca
-      size: 9823
-    - path: data/raw/wine.csv
+      md5: 072a6c615bfdaa2bbedd678968f12baf
+      size: 1644626
+    - path: data/raw/datasets-v2.tgz
       hash: md5
-      md5: 2925c4a8cd201c79d97d3d283429ef23
-      size: 12261
+      md5: a67b730067e275da627ed6753586b98e
+      size: 1142202
     - path: models/best_params.json
       hash: md5
-      md5: 4682505dfa97aa7754b1fda78abdeaee
-      size: 43
+      md5: 5389ec0c8103bd3b2ce4ec1336cc4831
+      size: 88
     - path: src/common.py
       hash: md5
-      md5: c5e06e9ec6c2bdd5011571230105a948
-      size: 2636
+      md5: 3fb1e00cabfcdde5f8bf974e20a135c7
+      size: 2629
+    - path: src/model.py
+      hash: md5
+      md5: 4dfa3a33d95c6111c05189686c2dcc04
+      size: 673
     - path: src/train.py
       hash: md5
-      md5: a17262f51a165b965f09ca2882805b38
-      size: 3530
+      md5: 0bde7f6c11090bc3bfa34af601ecf833
+      size: 3220
     params:
       params.yaml:
-        curve.steps: 10
         train.random_state: 42
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: eae7f820c7e695e09310e28052da821f
-      size: 96230
+      md5: ffd20b231f78980b764956c9fcf93608
+      size: 781876
     - path: models/run.json
       hash: md5
-      md5: 4085925aa5669c853744c71cd59a0bea
-      size: 225
+      md5: 7c4f03ec2d9151788827e0f6d492d5df
+      size: 228
   evaluate:
     cmd: python src/evaluate.py
     deps:
     - path: data/processed/test.csv
       hash: md5
-      md5: f9747882339c7a11ad01c46e43bd9007
-      size: 2615
+      md5: e66f7bdd485583eb7fc4f16b17772510
+      size: 410253
     - path: models/model.pkl
       hash: md5
-      md5: eae7f820c7e695e09310e28052da821f
-      size: 96230
+      md5: ffd20b231f78980b764956c9fcf93608
+      size: 781876
     - path: models/run.json
       hash: md5
-      md5: 4085925aa5669c853744c71cd59a0bea
-      size: 225
+      md5: 7c4f03ec2d9151788827e0f6d492d5df
+      size: 228
     - path: src/common.py
       hash: md5
-      md5: c5e06e9ec6c2bdd5011571230105a948
-      size: 2636
+      md5: 3fb1e00cabfcdde5f8bf974e20a135c7
+      size: 2629
     - path: src/evaluate.py
       hash: md5
-      md5: d2f1feb865cf01de1f6f79615d1a7ce8
-      size: 1275
+      md5: 51698b7896d455617790dcfb95b1961c
+      size: 1276
     outs:
     - path: metrics.json
       hash: md5
-      md5: b013c10c869a7a81a382081b5a6c630c
-      size: 99
+      md5: fdfd516714595d80d02e50ea0627c43e
+      size: 131
   hpo:
     cmd: python src/hpo.py
     deps:
     - path: data/processed/train.csv
       hash: md5
-      md5: 5ac769d42b290244ccdd91b8a01dddca
-      size: 9823
+      md5: 072a6c615bfdaa2bbedd678968f12baf
+      size: 1644626
     - path: src/common.py
       hash: md5
-      md5: c5e06e9ec6c2bdd5011571230105a948
-      size: 2636
+      md5: 3fb1e00cabfcdde5f8bf974e20a135c7
+      size: 2629
     - path: src/hpo.py
       hash: md5
-      md5: 6b628f1a379396eededdbdaad99f9d88
-      size: 2053
+      md5: acc676b6829e3c6fffd651171af7c4ec
+      size: 2415
+    - path: src/model.py
+      hash: md5
+      md5: 4dfa3a33d95c6111c05189686c2dcc04
+      size: 673
     params:
       params.yaml:
         hpo:
-          n_estimators:
-            min: 10
-            max: 50
-            step: 10
-          max_depth:
+          n_trials: 10
+          cv_folds: 3
+          C:
+            min: 0.01
+            max: 10.0
+          ngram_max:
             min: 1
-            max: 7
-            step: 1
-          n_trials: 14
+            max: 2
+          max_features:
+            min: 5000
+            max: 50000
+            step: 5000
+          min_df:
+            min: 1
+            max: 5
         train.random_state: 42
     outs:
     - path: models/best_params.json
       hash: md5
-      md5: 4682505dfa97aa7754b1fda78abdeaee
-      size: 43
+      md5: 5389ec0c8103bd3b2ce4ec1336cc4831
+      size: 88
   register:
-    cmd: python src/register.py
+    cmd: python src/quality_gate.py && python src/register.py
     deps:
     - path: metrics.json
       hash: md5
-      md5: b013c10c869a7a81a382081b5a6c630c
-      size: 99
+      md5: fdfd516714595d80d02e50ea0627c43e
+      size: 131
     - path: models/run.json
       hash: md5
-      md5: 4085925aa5669c853744c71cd59a0bea
-      size: 225
+      md5: 7c4f03ec2d9151788827e0f6d492d5df
+      size: 228
     - path: src/common.py
       hash: md5
-      md5: c5e06e9ec6c2bdd5011571230105a948
-      size: 2636
+      md5: 3fb1e00cabfcdde5f8bf974e20a135c7
+      size: 2629
+    - path: src/quality_gate.py
+      hash: md5
+      md5: 477fc0827a96a63e6bbd8a226bad61db
+      size: 507
     - path: src/register.py
       hash: md5
-      md5: eecf12aedecbf4ddac4681d5895667fb
-      size: 1408
+      md5: 23a54d1499a5f2590c1b9f860613c7b7
+      size: 1078
+    params:
+      params.yaml:
+        gate.min_f1: 0.5

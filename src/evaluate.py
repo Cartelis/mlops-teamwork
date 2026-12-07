@@ -1,4 +1,4 @@
-"""Stage 3: evaluate the held-out test data and attach metrics to the training run."""
+"""Stage 3: evaluate on the held-out test sentences and attach metrics to the training run."""
 import json
 
 import joblib
@@ -13,13 +13,14 @@ def main():
     connect_tracking()
     model = joblib.load(ROOT / "models/model.pkl")
     test = pd.read_csv(ROOT / "data/processed/test.csv")
-    y = test["target"]
-    prediction = model.predict(test.drop(columns="target"))
+    y = test["label"]
+    prediction = model.predict(test["text"])
+    # f1/precision/recall are for the propaganda class (label 1) — the class we must not miss
     metrics = {
+        "f1": float(f1_score(y, prediction, zero_division=0)),
+        "precision": float(precision_score(y, prediction, zero_division=0)),
+        "recall": float(recall_score(y, prediction, zero_division=0)),
         "accuracy": float(accuracy_score(y, prediction)),
-        "f1_weighted": float(f1_score(y, prediction, average="weighted", zero_division=0)),
-        "precision_weighted": float(precision_score(y, prediction, average="weighted", zero_division=0)),
-        "recall_weighted": float(recall_score(y, prediction, average="weighted", zero_division=0)),
     }
     write_json(ROOT / "metrics.json", metrics)
     run_id = json.loads((ROOT / "models/run.json").read_text())["run_id"]

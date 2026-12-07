@@ -11,7 +11,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY params.yaml dvc.yaml ./
-COPY data/raw/wine.csv data/raw/wine.csv.dvc data/raw/
+COPY data/raw/datasets-v2.tgz data/raw/datasets-v2.tgz.dvc data/raw/
 COPY src/ src/
 RUN useradd --uid 10001 --create-home trainer && mkdir -p models data/processed && chown -R 10001:10001 /app
 USER 10001:10001

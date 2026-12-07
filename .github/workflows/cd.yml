@@ -20,13 +20,10 @@ jobs:
           mkdir -p .state/cluster
           kind export kubeconfig --name propaganda --kubeconfig .state/kubeconfig
           bash scripts/install-tools.sh
-      - name: Data from DVC
-        env:
-          DVC_STORE: /Users/povilasuckus/Desktop/mlops-u1-dvc-store   # self-hosted runner = šis Mac
+      - name: Data from DVC (import-url -> Zenodo, MD5 checked)
         run: |
           uv sync --frozen
-          uv run dvc remote modify --local local url "$DVC_STORE"
-          uv run dvc pull data/raw/wine.csv
+          uv run dvc update data/raw/datasets-v2.tgz.dvc
       - name: Train in cluster (Job) + quality gate
         run: |
           docker build -f docker/Dockerfile.train --build-arg GIT_COMMIT="$GITHUB_SHA" -t propaganda-train:dev .

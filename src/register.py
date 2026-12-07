@@ -7,7 +7,7 @@ from common import ROOT, connect_tracking
 
 MODEL_NAME = "propaganda-classifier"
 ALIAS = "champion"
-METRIC = "accuracy"
+METRIC = "f1"
 
 
 def main():

@@ -17,6 +17,7 @@ stages:
     deps:
       - src/common.py
       - src/hpo.py
+      - src/model.py
       - data/processed/train.csv
     params:
       - hpo
@@ -29,12 +30,12 @@ stages:
     deps:
       - src/common.py
       - src/train.py
-      - data/raw/wine.csv
+      - src/model.py
+      - data/raw/datasets-v2.tgz
       - data/processed/train.csv
       - models/best_params.json
     params:
       - train.random_state
-      - curve.steps
     outs:
       - models/model.pkl
       - models/run.json:
@@ -59,4 +60,4 @@ stages:
       - models/run.json
       - metrics.json
     params:
-      - gate.min_accuracy
+      - gate.min_f1
