@@ -86,7 +86,7 @@ PY
     # Inference API: image -> kind node, Deployment/Service/HPA; the Pod loads models:/propaganda-classifier@champion at start
     docker build -f docker/Dockerfile -t propaganda-api:dev .
     kind load docker-image propaganda-api:dev --name propaganda
-    k apply -f k8s/api.yaml -f k8s/hpa.yaml
+    k apply -f k8s/api.yaml -f k8s/hpa.yaml -f k8s/network-policy-api.yaml
     k rollout restart deployment/propaganda-api
     k rollout status deployment/propaganda-api --timeout=180s
     k get deployment,service,hpa propaganda-api
