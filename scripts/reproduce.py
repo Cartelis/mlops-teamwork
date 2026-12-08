@@ -6,7 +6,6 @@ import json
 import os
 import shutil
 import subprocess
-import sys
 import tarfile
 import tempfile
 import time
@@ -42,12 +41,17 @@ with tempfile.TemporaryDirectory(prefix="propaganda-reproduce-") as directory:
         archive = subprocess.check_output(["git", "archive", commit], cwd=root)
         with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
             tar.extractall(work, filter="data")
-        (work / "data/raw").mkdir(parents=True, exist_ok=True)
-        subprocess.run([str(Path(sys.executable).with_name("dvc")), "get", str(root), "data/raw/wine.csv", "--rev", commit, "--out", str(work / "data/raw/wine.csv")], cwd=root, check=True)
-    actual = hashlib.sha256((work / "data/raw/wine.csv").read_bytes()).hexdigest()
+    # PTC v2 is an immutable Zenodo file (dvc import-url): reuse the local copy; the hash check below proves it
+    (work / "data/raw").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(root / "data/raw/datasets-v2.tgz", work / "data/raw/datasets-v2.tgz")
+    actual = hashlib.sha256((work / "data/raw/datasets-v2.tgz").read_bytes()).hexdigest()
     if actual != provenance["data_sha256"]:
         raise SystemExit("Historical data hash does not match the original run.")
     (work / "params.yaml").write_text(yaml.safe_dump(provenance["params"], sort_keys=False))
+    # train.py reads models/best_params.json (HPO output, not in source.tar.gz): rebuild it from the run's best_* params
+    best = {key.removeprefix("best_"): yaml.safe_load(value) for key, value in original.data.params.items() if key.startswith("best_")}
+    (work / "models").mkdir(exist_ok=True)
+    (work / "models/best_params.json").write_text(json.dumps(best, indent=2))
     env = dict(os.environ, SOURCE_GIT_COMMIT=commit, REPRODUCES_RUN_ID=args.run_id,
                MLFLOW_EXPERIMENT_NAME=mlflow.get_experiment(original.info.experiment_id).name)
     env.pop("VIRTUAL_ENV", None)

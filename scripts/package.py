@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-paths = [root / name for name in ["README.md", ".gitignore", ".python-version", ".dockerignore", "pyproject.toml", "uv.lock", "params.yaml", "dvc.yaml", "dvc.lock", "metrics.json", "data/raw/wine.csv.dvc", "models/run.json", ".dvc/config", ".dvc/.gitignore", ".dvcignore"]]
+paths = [root / name for name in ["README.md", ".gitignore", ".python-version", ".dockerignore", "pyproject.toml", "uv.lock", "params.yaml", "dvc.yaml", "dvc.lock", "metrics.json", "data/raw/datasets-v2.tgz.dvc", "models/run.json", ".dvc/config", ".dvc/.gitignore", ".dvcignore"]]
 for directory in ["src", "scripts", "docker", "k8s", "examples", "docs"]:
     paths.extend(path for path in (root / directory).rglob("*") if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc" and path.name != ".DS_Store")
 output = root / "dist"
