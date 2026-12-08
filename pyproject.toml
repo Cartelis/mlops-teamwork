@@ -1,7 +1,7 @@
 [project]
 name = "propaganda-mlops"
 version = "0.1.0"
-description = "U1: reproducible Wine classification experiments with DVC and MLflow"
+description = "Propaganda sentence detection (PTC v2): DVC + MLflow + Kubernetes MLOps pipeline"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "dvc==3.67.1",

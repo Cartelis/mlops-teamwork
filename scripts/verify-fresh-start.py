@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix="propaganda-fresh-") as directory:
     run(["uv", "run", "--frozen", "python", "scripts/wait-mlflow.py"])
     run(["uv", "run", "--frozen", "dvc", "repro", "--force"])
     run(["uv", "run", "--frozen", "dvc", "push"])
-    paths = [project / name for name in ["data/raw/wine.csv", "data/processed/train.csv", "data/processed/test.csv", "models/model.pkl"]]
+    paths = [project / name for name in ["data/raw/datasets-v2.tgz", "data/processed/train.csv", "data/processed/test.csv", "models/model.pkl"]]
     hashes = {str(path.relative_to(project)): hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
     for path in paths:
         path.unlink()
