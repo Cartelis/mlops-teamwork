@@ -2,6 +2,7 @@
 import importlib
 import json
 import sys
+from types import SimpleNamespace
 
 import mlflow.sklearn
 import pytest
@@ -21,6 +22,10 @@ def client(monkeypatch):
     model = build(C=1.0, ngram_max=1, max_features=100, min_df=1, random_state=0).fit(TEXTS, [1, 1, 0, 0])
     monkeypatch.setenv("MLFLOW_TRACKING_URI", "http://mlflow.test")
     monkeypatch.setattr(mlflow.sklearn, "load_model", lambda uri: model)
+    class FakeMlflowClient:
+        def get_model_version_by_alias(self, name, alias):
+            return SimpleNamespace(version="7", run_id="test-run-id")
+    monkeypatch.setattr(mlflow, "MlflowClient", FakeMlflowClient)
     sys.modules.pop("serve", None)
     serve = importlib.import_module("serve")
     return TestClient(serve.app)
@@ -32,13 +37,18 @@ def example():
 
 
 def test_health(client):
-    assert client.get("/health").status_code == 200
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["version"] == "7"
+    assert response.json()["run_id"] == "test-run-id"
 
 
 def test_predict_ok(client, example):
     response = client.post("/predict", json=example)
     assert response.status_code == 200
     predictions = response.json()["predictions"]
+    assert response.json()["version"] == "7"
+    assert response.json()["run_id"] == "test-run-id"
     assert len(predictions) == len(example["texts"])
     for p in predictions:
         assert p["label"] in (0, 1)
@@ -56,3 +66,12 @@ def test_predict_ok(client, example):
 ])
 def test_predict_rejects_bad_input(client, body):
     assert client.post("/predict", json=body).status_code == 422
+
+
+def test_metrics_endpoint(client, example):
+    response = client.post("/predict", json=example)
+    assert response.status_code == 200
+
+    metrics = client.get("/metrics")
+    assert metrics.status_code == 200
+    assert b"propaganda_predictions_total" in metrics.content
