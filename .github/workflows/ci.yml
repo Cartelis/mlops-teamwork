@@ -34,7 +34,7 @@ jobs:
       - name: Build and push
         run: |
           TAG="sha-${GITHUB_SHA::12}"
-          IMAGE="ghcr.io/cartelis/propaganda-api:${TAG}"
+          IMAGE="ghcr.io/mlops-team-pnd/propaganda-api:${TAG}"
           docker build -f docker/Dockerfile --build-arg GIT_COMMIT="$GITHUB_SHA" -t "$IMAGE" .
           docker push "$IMAGE"
           echo "pushed $IMAGE" >> "$GITHUB_STEP_SUMMARY"
