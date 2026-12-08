@@ -17,8 +17,37 @@ jobs:
       - name: Unit tests
         run: uv run pytest tests
 
-  image:
+  trivy:
     needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile -t propaganda-api:ci .
+      - name: SBOM
+        uses: aquasecurity/trivy-action@0.28.0
+        with: {image-ref: propaganda-api:ci, format: spdx-json, output: sbom.json}
+      - name: Trivy gate (0 CRITICAL)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: propaganda-api:ci
+          scanners: vuln
+          severity: CRITICAL
+          exit-code: "1"
+          ignore-unfixed: true
+          format: json
+          output: trivy.json
+      - name: Upload Trivy report + SBOM (ir kai vartas nulūžta)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports
+          path: |
+            trivy.json
+            sbom.json
+          if-no-files-found: warn
+
+  image:
+    needs: [test, trivy]
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
     permissions:
