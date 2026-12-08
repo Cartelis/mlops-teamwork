@@ -170,17 +170,22 @@ HPA 1–3 Pod'ai). Lokalus variantas per port-forward:
 `uv run locust -f scripts/locustfile.py --headless -u 10 -r 10 -t 30s -H http://localhost:8000`.
 
 **CI/CD:** `.github/workflows/ci.yml` (ruff, pytest, GHCR) ir `cd.yml` (self-hosted runner:
-`dvc pull`, Job su kokybės vartu, API atnaujinimas). Raudonas paleidimas: `params.yaml`
-HPO ribas ir `curve.steps` nustatyti į 1 (vienas kelmas, accuracy ≈ 0.64 < 0.85).
+`dvc update` iš Zenodo, Job su kokybės vartu, API atnaujinimas).
 
-**Rollback:**
+**Raudonas paleidimas (vartai):** `params.yaml` → `gate.min_f1: 0.99` → `bash scripts/cluster.sh train`
+→ `gate: fail f1=0.5498 < threshold=0.9900`, Job `Failed`, `register.py` nepaleidžiamas,
+`@champion` nesikeičia. Po to grąžinti `gate.min_f1: 0.50`.
+
+**Rollback** (modelis = `@champion` alias'as, ne vaizdas; `rollout undo` modelio negrąžintų).
+Antrame terminale `bash scripts/cluster.sh forward`, tada:
 ```bash
 MLFLOW_TRACKING_URI=http://127.0.0.1:5002 uv run python -c "import mlflow; mlflow.MlflowClient().set_registered_model_alias('propaganda-classifier', 'champion', '<versija>')"
 .state/bin/kubectl --kubeconfig .state/kubeconfig -n propaganda rollout restart deployment/propaganda-api
+.state/bin/kubectl --kubeconfig .state/kubeconfig -n propaganda logs deploy/propaganda-api | grep 'startup complete'
 ```
 
 **Kur žiūrėti:** MLflow UI http://127.0.0.1:5002 — Experiments `propaganda` (run'ai `hpo` su
-`trial-N`, `rf-n…`), Models → `propaganda-classifier` (`@champion`). U2 matavimai: `mlops-u1` repo, `docs/load/`.
+`trial-N`, `tfidf-lr-…`), Models → `propaganda-classifier` (`@champion`). U2 matavimai: `mlops-u1` repo, `docs/load/`.
 
 ## Struktūra
 

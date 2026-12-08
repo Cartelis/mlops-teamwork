@@ -11,7 +11,7 @@ FROM base AS runtime
 ARG GIT_COMMIT=uncommitted
 ARG SOURCE_SHA256
 LABEL org.opencontainers.image.revision=$GIT_COMMIT
-LABEL org.opencontainers.image.source="https://github.com/Cartelis/mlops-teamwork"
+LABEL org.opencontainers.image.source="https://github.com/mlops-team-pnd/mlops-teamwork"
 LABEL lt.vu.propaganda.source-sha256=$SOURCE_SHA256
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
