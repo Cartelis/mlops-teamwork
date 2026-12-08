@@ -181,10 +181,16 @@ HPA 1–3 Pod'ai). Lokalus variantas per port-forward:
 `dvc update` iš Zenodo, Job su kokybės vartu, API atnaujinimas). Raudonas paleidimas:
 `params.yaml` → `gate.min_f1: 0.99` (F1 ≈ 0.55 < 0.99, `register` nulūžta, `@champion` nesikeičia).
 
-**Rollback:**
+**Raudonas paleidimas (vartai):** `params.yaml` → `gate.min_f1: 0.99` → `bash scripts/cluster.sh train`
+→ `gate: fail f1=0.5498 < threshold=0.9900`, Job `Failed`, `register.py` nepaleidžiamas,
+`@champion` nesikeičia. Po to grąžinti `gate.min_f1: 0.50`.
+
+**Rollback** (modelis = `@champion` alias'as, ne vaizdas; `rollout undo` modelio negrąžintų).
+Antrame terminale `bash scripts/cluster.sh forward`, tada:
 ```bash
 MLFLOW_TRACKING_URI=http://127.0.0.1:5002 uv run python -c "import mlflow; mlflow.MlflowClient().set_registered_model_alias('propaganda-classifier', 'champion', '<versija>')"
 .state/bin/kubectl --kubeconfig .state/kubeconfig -n propaganda rollout restart deployment/propaganda-api
+.state/bin/kubectl --kubeconfig .state/kubeconfig -n propaganda logs deploy/propaganda-api | grep 'startup complete'
 ```
 
 **Kur žiūrėti:** MLflow UI http://127.0.0.1:5002 — Experiments `propaganda` (run'ai `hpo` su
