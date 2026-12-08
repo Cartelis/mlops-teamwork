@@ -62,11 +62,11 @@ stages:
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: ffd20b231f78980b764956c9fcf93608
+      md5: 8f00b2708dcce20522c729346b56e0a4
       size: 781876
     - path: models/run.json
       hash: md5
-      md5: 7c4f03ec2d9151788827e0f6d492d5df
+      md5: 489ec25b3ebadd64a616419b17c18213
       size: 228
   evaluate:
     cmd: python src/evaluate.py
@@ -77,11 +77,11 @@ stages:
       size: 410253
     - path: models/model.pkl
       hash: md5
-      md5: ffd20b231f78980b764956c9fcf93608
+      md5: 8f00b2708dcce20522c729346b56e0a4
       size: 781876
     - path: models/run.json
       hash: md5
-      md5: 7c4f03ec2d9151788827e0f6d492d5df
+      md5: 489ec25b3ebadd64a616419b17c18213
       size: 228
     - path: src/common.py
       hash: md5
@@ -148,7 +148,7 @@ stages:
       size: 131
     - path: models/run.json
       hash: md5
-      md5: 7c4f03ec2d9151788827e0f6d492d5df
+      md5: 489ec25b3ebadd64a616419b17c18213
       size: 228
     - path: src/common.py
       hash: md5

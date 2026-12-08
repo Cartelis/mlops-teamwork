@@ -82,11 +82,20 @@ PY
     k logs job/propaganda-load | tail -12
     k get hpa propaganda-api
     ;;
+  api)
+    # Inference API: image -> kind node, Deployment/Service/HPA; the Pod loads models:/propaganda-classifier@champion at start
+    docker build -f docker/Dockerfile -t propaganda-api:dev .
+    kind load docker-image propaganda-api:dev --name propaganda
+    k apply -f k8s/api.yaml -f k8s/hpa.yaml
+    k rollout restart deployment/propaganda-api
+    k rollout status deployment/propaganda-api --timeout=180s
+    k get deployment,service,hpa propaganda-api
+    ;;
   status)
     k get pods,deployments,services,pvc
     ;;
   *)
-    echo 'Usage: bash scripts/cluster.sh {up|forward|train|load|status}' >&2
+    echo 'Usage: bash scripts/cluster.sh {up|forward|train|api|load|status}' >&2
     exit 2
     ;;
 esac
