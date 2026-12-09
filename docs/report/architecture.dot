@@ -1,0 +1,32 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; fontsize=11; nodesep=0.25; ranksep=0.45;
+  node [shape=box, style="rounded,filled", fillcolor="#f4f6f8", color="#5b6b7a", fontname="Helvetica", fontsize=10];
+  edge [color="#5b6b7a", fontname="Helvetica", fontsize=8];
+
+  zen [label="Zenodo\nPTC v2"];
+  subgraph cluster_gh { label="GitHub"; style="rounded"; color="#9aa7b4";
+    ci [label="CI\nruff, pytest, Trivy"]; ghcr [label="GHCR", shape=cylinder]; }
+  cd [label="CD\nself-hosted runneris"];
+
+  subgraph cluster_kind { label="kind klasteris"; style="rounded"; color="#9aa7b4";
+    subgraph cluster_p { label="namespace propaganda"; style="rounded,dashed";
+      job [label="Mokymo Job\nDVC: prepare → hpo →\ntrain → evaluate →\nvartas → register"];
+      mlf [label="MLflow\nregistras @champion"];
+      db [label="PostgreSQL +\nartefaktai (PVC)", shape=cylinder];
+      api [label="propaganda-api\nHPA 1–3"];
+      loc [label="Locust Job"]; }
+    subgraph cluster_m { label="namespace monitoring"; style="rounded,dashed";
+      prom [label="Prometheus\n4 alert'ai"]; graf [label="Grafana"]; }
+  }
+  user [label="Moderatorius", shape=ellipse];
+  drift [label="Evidently\ndreifas (PSI)"]; agent [label="Agentas\n(LangGraph)"];
+
+  zen -> job [label="dvc import-url"];
+  ci -> ghcr; ci -> cd [label="sėkmė"];
+  cd -> job; cd -> api [label="set image"];
+  job -> mlf; mlf -> db [dir=none];
+  mlf -> api [label="@champion"];
+  user -> api [label="POST /predict"]; loc -> api;
+  api -> prom [label="/metrics"]; prom -> graf;
+  drift -> agent; agent -> api [label="patvirtinus"];
+}
