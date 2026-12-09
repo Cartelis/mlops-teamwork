@@ -282,6 +282,7 @@ uv run python -m agents.mlops_agent --incident DR-001 --current shifted --approv
 | 8 | **Povilas** | Governance | `docs/model-card.md` (8 skyriai), EU AI Act klasifikacija (`docs/governance.md`) |
 | 9 | **Deividas** | GCP kaštai + išvados | `docs/cost-analysis.md`: Cloud Run 63.81 $ vs VM + kind 112.60 $ vs GKE 116.97 $, šalto starto išlyga |
 
+## Repo struktūra
 ```
 src/       prepare, hpo, train, evaluate, quality_gate, register, serve (API), predict
 scripts/   klasteris, duomenys (bootstrap), reprodukcija, patikros, vaizdas, publikavimas
