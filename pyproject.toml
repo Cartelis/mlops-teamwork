@@ -19,6 +19,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "evidently>=0.7.23",
     "httpx>=0.28.1",
     "locust>=2.47.0",
     "pytest>=9.2.0",
