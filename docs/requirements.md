@@ -19,7 +19,10 @@ Duomenys: Propaganda Techniques Corpus v2 (SemEval-2020 Task 11, Zenodo, CC BY 4
 | FR-8 | Inferencijos API klasteryje (`/health`, `/predict`) krauna `models:/propaganda-classifier@champion`; `/health` rodo modelio versiją ir run'ą. | `k8s/api.yaml`, `src/serve.py`, `bash scripts/cluster.sh api`. |
 | FR-9 | CI: ruff + pytest + API vaizdo build/push į GHCR. | `.github/workflows/ci.yml`, žalias. |
 | FR-10 | CD su kokybės vartu: blogas modelis neregistruojamas ir nediegiamas; rollback per `@champion`. | `.github/workflows/cd.yml`; CD žalias 48277688854 (v3), raudonas 48280207260 (`gate: fail`, nieko neregistruota), žalias 48281356795 (v4). Rollback v2 → v1 + `rollout restart` (README). |
-| FR-11 | API eksportuoja Prometheus metrikas: užklausos pagal endpoint'ą ir statusą, vėlinimas, prognozės pagal klasę, paketo dydis. | `GET /metrics`; `tests/test_serve.py::test_metrics_endpoint`. |
+| FR-11 | API eksportuoja Prometheus metrikas: užklausos pagal endpoint'ą ir statusą, vėlinimas, prognozės pagal klasę, paketo dydis. | `GET /metrics` + observe middleware su try/finally (5xx skaičiuojami); `tests/test_serve.py::test_metrics_endpoint`. |
+| FR-12 | Prometheus renka API metrikas, Grafana rodo dashboard'ą (RPS, p50/p95 vėlinimas, klaidų dalis, prognozių pasiskirstymas, Pod'ų skaičius). | `k8s/monitoring/servicemonitor.yaml`, `k8s/monitoring/dashboard-configmap.yaml`; Prometheus → Status → Targets: `propaganda-api` UP; Grafana skydelyje yra duomenų. |
+| FR-13 | ≥2 Prometheus alert'ai su aiškiomis slenkstinėmis reikšmėmis; abu parodyti būsenoje `firing`. | `k8s/monitoring/prometheus-rules.yaml`: `PropagandaApiHighLatencyP95` (p95 > 50 ms), `PropagandaApiHighErrorRate`, `PropagandaApiDown`, `PropagandaPredictionShift` (> 0.8). Būsena `firing` užfiksuota ekrano nuotraukomis (`Down`, `HighLatencyP95`). |
+| FR-14 | Inferencijos GCP kainos analizė su 3 variantais ir pasirinkimo pagrindimu. | `docs/cost-analysis.md`; `scripts/tco_gcp.py`, `scripts/cost_report.py`; `docs/cost/*.json`. |
 
 ## Nefunkciniai reikalavimai
 
@@ -37,6 +40,8 @@ Duomenys: Propaganda Techniques Corpus v2 (SemEval-2020 Task 11, Zenodo, CC BY 4
 | NFR-10 | `/predict` p95 ≤ 50 ms, 40 vienalaikių vartotojų su HPA (1–3 Pod'ai). | **7 ms** (`bash scripts/cluster.sh load`: 120 s, 15 499 užklausos, 0 klaidų, 129 req/s); HPA 1 → 3 Pod'ai, kai CPU 234 % / 50 % (2026-12-09). |
 | NFR-11 | Kokybės vartas: test F1 ≥ 0.50, kitaip `register` nulūžta ir CD raudonas. | Žalias: F1 0.5498 (`gate: pass`, CD 48281356795). Raudonas: `gate.min_f1: 0.99` → `gate: fail f1=0.5498 < threshold=0.9900`, Job `Failed`, CD 48280207260 raudonas. |
 | NFR-12 | Inferencijos API vaizdas ≤500 MB, vartotojas ne root. | 437 MB (`docker image inspect`); UID 10001:10001. |
+| NFR-13 | Metrikų atsiradimas: nuo pirmos užklausos iki duomenų Grafana ≤ 1 min (scrape interval 15 s). | `ServiceMonitor` `interval: 15s`; skydeliai rodo duomenis po Locust paleidimo. |
+| NFR-14 | GCP mėnesio kaina dokumentuota trims variantams (vm-kind, gke, cloud-run), 1 mln. užklausų per mėnesį. | Bazė: cloud-run **63.81**, vm-kind **112.60**, gke **116.97** (valiuta pagal `prices.json`); pigiausias — cloud-run. `docs/cost-analysis.md`. |
 
 Patikros: `metrics.json`, `models/run.json`, MLflow eksperimentas `propaganda`, `pytest` (11 testų, CI).
 Naujas įdiegimas gali trukti ilgiau dėl atsisiuntimų;
@@ -49,3 +54,5 @@ reprodukcijos KPI neapima pirmo Python paketų parsisiuntimo iš interneto.
 | 1.0 | 2026-11-29 | Pradinis komandinio repo paruošimas (U2 pipeline'as kaip karkasas). |
 | 1.1 | 2026-12-09 | Modelio ir duomenų rinkimo pritaikymas temai: PTC v2 per DVC, sakinių 0/1 rinkinys, TF-IDF + LogReg, F1 vartas, Prometheus `/metrics` (FR-11). |
 | 1.2 | 2026-12-09 | Išmatuota: NFR-8 (Trivy), NFR-9/10 (p95, HPA), NFR-11 (žalias ir raudonas CD); FR-10 run ID. |
+| 1.3 | 2026-12-09 | Pridėta: FR-12/13 (Prometheus, Grafana, alert'ai), NFR-13 (metrikų atsiradimas). |
+| 1.4 | 2026-12-09 | Išmatuota: FR-14 ir NFR-14 (GCP kainos analizė)
