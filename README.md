@@ -281,8 +281,6 @@ uv run python -m agents.mlops_agent --incident DR-001 --current shifted --approv
 | 7 | **Nojus** | Dreifas + self-healing agentas | `drift.py --current shifted` → Evidently HTML; agentas `pending_approval` → `touch approvals/production.flag` → `deployed`, `/health` versija pasikeičia |
 | 8 | **Povilas** | Governance | `docs/model-card.md` (8 skyriai), EU AI Act klasifikacija (`docs/governance.md`) |
 | 9 | **Deividas** | GCP kaštai + išvados | `docs/cost-analysis.md`: Cloud Run 63.81 $ vs VM + kind 112.60 $ vs GKE 116.97 $, šalto starto išlyga |
-| | **visi** | Klausimai + live edit | žr. „Svetimas failas" |
-## Struktūra
 
 ```
 src/       prepare, hpo, train, evaluate, quality_gate, register, serve (API), predict
