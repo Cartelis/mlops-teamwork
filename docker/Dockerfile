@@ -21,6 +21,7 @@ COPY --from=builder /opt/venv /opt/venv
 COPY src/predict.py /app/src/predict.py
 COPY src/serve.py /app/src/serve.py
 COPY src/common.py /app/src/common.py
+COPY src/limits.py /app/src/limits.py
 COPY examples/propaganda.json /app/examples/propaganda.json
 RUN /usr/local/bin/python -m pip uninstall -y pip \
     && rm -rf /usr/local/lib/python3.12/ensurepip \

@@ -14,7 +14,11 @@ jobs:
       - run: uv sync --frozen
       - name: Lint
         run: uv run ruff check src tests
-      - name: Unit tests
+      - name: Data (DVC import-url from Zenodo, MD5 checked) + prepare
+        run: |
+          uv run dvc update data/raw/datasets-v2.tgz.dvc
+          uv run python src/prepare.py
+      - name: Tests (unit, data contract, model quality, E2E)
         run: uv run pytest tests
 
   trivy:

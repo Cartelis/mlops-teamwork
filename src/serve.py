@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from starlette.responses import Response
 
 from common import connect_tracking
+from limits import MAX_CHARS, MAX_TEXTS
 
 METRIC_REGISTRY = CollectorRegistry()
 REQUESTS = Counter(
@@ -51,8 +52,6 @@ TEXTS = Histogram(
 connect_tracking()
 
 MODEL_URI = os.environ.get("MODEL_URI", "models:/propaganda-classifier@champion")
-MAX_TEXTS = 64      # one request = at most one page of moderator work
-MAX_CHARS = 2000    # PTC sentences: p95 ≈ 47 words, longest ≈ 130 words
 
 model = mlflow.sklearn.load_model(MODEL_URI)
 
