@@ -13,3 +13,6 @@ models/*.pkl
 *.log
 dist/
 
+approvals/production.flag
+docs/agent/retrain-count.json
+docs/agent/incident-*.json
