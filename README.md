@@ -270,14 +270,18 @@ uv run python -m agents.mlops_agent --incident DR-001 --current shifted --approv
 
 ## Kas demoja ką
 
-| Gynimo dalis | Ką rodyti | Rodo |
-|---|---|---|
-| Problema ir NFR (2 min.) | `docs/requirements.md` | |
-| Architektūra (2 min.) | `docs/architecture.md` | |
-| Live kelias (6–8 min.) | duomenys (DVC) → MLflow → `/predict` → Grafana | |
-| Governance artefaktas | `docs/model-card.md` arba eilutė iš `docs/traceability.md` | |
-| Klausimai (5 min.) | live edit | visi |
-
+| # | Kas | Dalis | Rodo |
+|---|---|---|---|
+| 1 | **Nojus** | Problema, NFR, atsekamumo matrica | `docs/requirements.md` (problema, stakeholderiai), 2–3 NFR su matavimais (p95 7 ms, F1 vartas 0.50), `docs/traceability.md` |
+| 2 | **Povilas** | Architektūra | `docs/architecture.md` diagrama: Zenodo → DVC → MLflow → API → Prometheus/Grafana → agentas |
+| 3 | **Povilas** | Duomenys → mokymas → registras → CD | `dvc.yaml`, MLflow UI (`hpo` run'as, `@champion`), GitHub Actions: CD žalias ir **raudonas** (48280207260, `gate: fail`), **rollback** (`@champion` v3 → v2, `/health` rodo v2) |
+| 4 | **Deividas** | Inferencija + stebėsena | `curl /predict`, `bash scripts/cluster.sh load`, Grafana dashboard (RPS, p95, HPA 1 → 3 Pod'ai) |
+| 5 | **Deividas** | Alert'ai + runbook | `kubectl -n propaganda scale deploy/propaganda-api --replicas=0` → `PropagandaApiDown` Pending → Firing; `docs/runbook.md` §3 |
+| 6 | **Nojus** | Saugumas | CI Trivy vartas + artefaktas `security-reports`, `securityContext` (non-root), NetworkPolicy: attacker Pod → timeout |
+| 7 | **Nojus** | Dreifas + self-healing agentas | `drift.py --current shifted` → Evidently HTML; agentas `pending_approval` → `touch approvals/production.flag` → `deployed`, `/health` versija pasikeičia |
+| 8 | **Povilas** | Governance | `docs/model-card.md` (8 skyriai), EU AI Act klasifikacija (`docs/governance.md`) |
+| 9 | **Deividas** | GCP kaštai + išvados | `docs/cost-analysis.md`: Cloud Run 63.81 $ vs VM + kind 112.60 $ vs GKE 116.97 $, šalto starto išlyga |
+| | **visi** | Klausimai + live edit | žr. „Svetimas failas" |
 ## Struktūra
 
 ```
