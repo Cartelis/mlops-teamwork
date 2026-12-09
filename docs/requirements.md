@@ -1,4 +1,4 @@
-# Reikalavimai — v1.2
+# Reikalavimai — v1.5
 
 Problema: naujienų straipsnio sakinį klasifikuoti į „propaganda" (1) arba „ne propaganda" (0), kad turinio
 moderatoriai ir faktų tikrintojai greičiau rastų peržiūrėtinus sakinius (modelis siūlo, sprendžia žmogus).
@@ -23,6 +23,9 @@ Duomenys: Propaganda Techniques Corpus v2 (SemEval-2020 Task 11, Zenodo, CC BY 4
 | FR-12 | Prometheus renka API metrikas, Grafana rodo dashboard'ą (RPS, p50/p95 vėlinimas, klaidų dalis, prognozių pasiskirstymas, Pod'ų skaičius). | `k8s/monitoring/servicemonitor.yaml`, `k8s/monitoring/dashboard-configmap.yaml`; Prometheus → Status → Targets: `propaganda-api` UP; Grafana skydelyje yra duomenų. |
 | FR-13 | ≥2 Prometheus alert'ai su aiškiomis slenkstinėmis reikšmėmis; abu parodyti būsenoje `firing`. | `k8s/monitoring/prometheus-rules.yaml`: `PropagandaApiHighLatencyP95` (p95 > 50 ms), `PropagandaApiHighErrorRate`, `PropagandaApiDown`, `PropagandaPredictionShift` (> 0.8). Būsena `firing` užfiksuota ekrano nuotraukomis (`Down`, `HighLatencyP95`). |
 | FR-14 | Inferencijos GCP kainos analizė su 3 variantais ir pasirinkimo pagrindimu. | `docs/cost-analysis.md`; `scripts/tco_gcp.py`, `scripts/cost_report.py`; `docs/cost/*.json`. |
+| FR-15 | Evidently dreifo ataskaita: test rinkinys vs nauji tekstai. | `scripts/drift.py`; `docs/drift/` (`dev` — dreifo nėra, `shifted` — dreifas). |
+| FR-16 | Self-healing agentas: dreifas → pertreniravimas → kokybės vartas → žmogaus patvirtinimas → diegimas. | `agents/mlops_agent.py`, `agents/tools.py`, `tests/test_agent.py`. |
+| FR-17 | Governance: model card, EU AI Act rizikos klasifikacija, runbook, architektūra. | `docs/model-card.md`, `docs/governance.md`, `docs/runbook.md`, `docs/architecture.md`. |
 
 ## Nefunkciniai reikalavimai
 
@@ -39,11 +42,15 @@ Duomenys: Propaganda Techniques Corpus v2 (SemEval-2020 Task 11, Zenodo, CC BY 4
 | NFR-9 | `/predict` p95 ≤ 50 ms, 10 vienalaikių vartotojų. | **16 ms** (Locust per port-forward, 30 s, 921 užklausa, 0 klaidų; 2026-12-09). |
 | NFR-10 | `/predict` p95 ≤ 50 ms, 40 vienalaikių vartotojų su HPA (1–3 Pod'ai). | **7 ms** (`bash scripts/cluster.sh load`: 120 s, 15 499 užklausos, 0 klaidų, 129 req/s); HPA 1 → 3 Pod'ai, kai CPU 234 % / 50 % (2026-12-09). |
 | NFR-11 | Kokybės vartas: test F1 ≥ 0.50, kitaip `register` nulūžta ir CD raudonas. | Žalias: F1 0.5498 (`gate: pass`, CD 48281356795). Raudonas: `gate.min_f1: 0.99` → `gate: fail f1=0.5498 < threshold=0.9900`, Job `Failed`, CD 48280207260 raudonas. |
-| NFR-12 | Inferencijos API vaizdas ≤500 MB, vartotojas ne root. | 437 MB (`docker image inspect`); UID 10001:10001. |
+| NFR-12 | Inferencijos API vaizdas ≤500 MB, vartotojas ne root. | 465 MB rootfs (`du -sx --apparent-size /` konteineryje, `propaganda-api:sha-0df3ea910acd`); Docker `.Size` atskirai — 524 MB; UID 10001:10001. |
 | NFR-13 | Metrikų atsiradimas: nuo pirmos užklausos iki duomenų Grafana ≤ 1 min (scrape interval 15 s). | `ServiceMonitor` `interval: 15s`; skydeliai rodo duomenis po Locust paleidimo. |
 | NFR-14 | GCP mėnesio kaina dokumentuota trims variantams (vm-kind, gke, cloud-run), 1 mln. užklausų per mėnesį. | Bazė: cloud-run **63.81**, vm-kind **112.60**, gke **116.97** (valiuta pagal `prices.json`); pigiausias — cloud-run. `docs/cost-analysis.md`. |
+| NFR-15 | Duomenų kontraktas: ≥ 10 lūkesčių, visi praeina CI. | 13 patikrų, `tests/test_data_contract.py`, CI `test` žalias. |
+| NFR-16 | E2E: pipeline'as su tikru MLflow serveriu praeina; blogas modelis neregistruojamas. | `tests/test_pipeline_e2e.py`, CI `test` žalias. |
+| NFR-17 | Agentas: ≤ 3 pertreniravimai per dieną; diegimas tik su žmogaus patvirtinimu ir praėjus vartui; 100 % veiksmų audituojami. | `tests/test_agent.py` (6 testai), `docs/agent/audit.log`. |
+| NFR-18 | Model card ≥ 8 skyriai; EU AI Act rizikos lygis nurodytas. | `tests/test_governance.py`. |
 
-Patikros: `metrics.json`, `models/run.json`, MLflow eksperimentas `propaganda`, `pytest` (11 testų, CI).
+Patikros: `metrics.json`, `models/run.json`, MLflow eksperimentas `propaganda`, `pytest` (CI), atsekamumo matrica — `docs/traceability.md`.
 Naujas įdiegimas gali trukti ilgiau dėl atsisiuntimų;
 reprodukcijos KPI neapima pirmo Python paketų parsisiuntimo iš interneto.
 
@@ -55,4 +62,5 @@ reprodukcijos KPI neapima pirmo Python paketų parsisiuntimo iš interneto.
 | 1.1 | 2026-12-09 | Modelio ir duomenų rinkimo pritaikymas temai: PTC v2 per DVC, sakinių 0/1 rinkinys, TF-IDF + LogReg, F1 vartas, Prometheus `/metrics` (FR-11). |
 | 1.2 | 2026-12-09 | Išmatuota: NFR-8 (Trivy), NFR-9/10 (p95, HPA), NFR-11 (žalias ir raudonas CD); FR-10 run ID. |
 | 1.3 | 2026-12-09 | Pridėta: FR-12/13 (Prometheus, Grafana, alert'ai), NFR-13 (metrikų atsiradimas). |
-| 1.4 | 2026-12-09 | Išmatuota: FR-14 ir NFR-14 (GCP kainos analizė)
+| 1.4 | 2026-12-09 | Išmatuota: FR-14 ir NFR-14 (GCP kainos analizė). |
+| 1.5 | 2026-12-09 | Pridėta: FR-15–17, NFR-15–18, atsekamumo matrica (`docs/traceability.md`); NFR-12 matuojamas rootfs dydžiu. |

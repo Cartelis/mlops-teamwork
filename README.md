@@ -13,7 +13,7 @@ Dabartinis modelis: F1 0.55, precision 0.49, recall 0.63 (testo aibė).
 
 ## Ko reikia
 
-- Linux, macOS (arm64) arba Windows su WSL2 (Ubuntu 24.04); Docker (rekomenduoju ≥8 GB RAM Docker'iui)
+- Linux, macOS (arm64) arba Windows su WSL2 (Ubuntu 24.04); Docker (rekomenduojama ≥8 GB RAM Docker'iui)
 - Git, Python 3.12, [uv](https://docs.astral.sh/uv/), kind 0.33.0, Trivy, Helm
 - GHCR publikavimui — GitHub CLI (`gh`)
 
@@ -237,6 +237,47 @@ Alert'ai (`k8s/monitoring/prometheus-rules.yaml`, matosi Prometheus UI → Alert
 
 Įrodymai: `docs/evidence/alert_firing_propaganda_api_down.png`, `docs/evidence/alert_firing_propaganda_api_high_latency_p95.png`.
 
+Ką daryti suveikus alert'ui — [docs/runbook.md](docs/runbook.md).
+
+## Dreifas ir self-healing agentas
+
+```bash
+uv run python scripts/drift.py --current dev       # PTC dev straipsniai
+uv run python scripts/drift.py --current shifted   # sintetinis dreifas
+```
+
+Rezultatai — `docs/drift/` (JSON ir Evidently HTML). Agentas (`agents/`): dreifas → pertreniravimas →
+kokybės vartas → žmogaus patvirtinimas → diegimas:
+
+```bash
+uv run python -m agents.mlops_agent --incident DR-001 --current shifted
+touch approvals/production.flag
+uv run python -m agents.mlops_agent --incident DR-001 --current shifted --approve
+```
+
+## Dokumentacija
+
+| Dokumentas | Turinys |
+|---|---|
+| [docs/requirements.md](docs/requirements.md) | FR, NFR, versijų istorija |
+| [docs/traceability.md](docs/traceability.md) | Atsekamumo matrica: NFR → testas → būsena |
+| [docs/architecture.md](docs/architecture.md) | Architektūros diagrama ir komponentai |
+| [docs/model-card.md](docs/model-card.md) | Model card (8 skyriai) |
+| [docs/governance.md](docs/governance.md) | EU AI Act rizikos klasifikacija, rizikų mažinimas |
+| [docs/runbook.md](docs/runbook.md) | Incidentų runbook |
+| [docs/cost-analysis.md](docs/cost-analysis.md) | GCP kaštų analizė |
+| [docs/sources.md](docs/sources.md) | Duomenys, licencija, kurso medžiaga |
+
+## Kas demoja ką
+
+| Gynimo dalis | Ką rodyti | Rodo |
+|---|---|---|
+| Problema ir NFR (2 min.) | `docs/requirements.md` | |
+| Architektūra (2 min.) | `docs/architecture.md` | |
+| Live kelias (6–8 min.) | duomenys (DVC) → MLflow → `/predict` → Grafana | |
+| Governance artefaktas | `docs/model-card.md` arba eilutė iš `docs/traceability.md` | |
+| Klausimai (5 min.) | live edit | visi |
+
 ## Struktūra
 
 ```
@@ -245,8 +286,9 @@ scripts/   klasteris, duomenys (bootstrap), reprodukcija, patikros, vaizdas, pub
 docker/    inferencijos API, mokymo ir MLflow Dockerfile'ai
 k8s/       kind, namespace, PostgreSQL, MLflow, API + HPA, mokymo ir Locust Job'ai, monitoring/ (Prometheus, Grafana, alert'ai)
 tests/     pytest (CI)
+agents/    self-healing agentas
 .github/   CI ir CD workflow'ai
-docs/      reikalavimai, šaltiniai
+docs/      reikalavimai, atsekamumas, architektūra, model card, governance, runbook, kaštai, dreifas
 ```
 
 Naudota kurso medžiaga: [docs/sources.md](docs/sources.md).
