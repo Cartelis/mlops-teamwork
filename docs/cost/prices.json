@@ -1,0 +1,17 @@
+{
+  "region": "europe-west1",
+  "currency": "USD",
+  "date": "2026-12-09",
+  "source": "cloud.google.com pricing pages (compute general-purpose, spot-vms, disks, storage, sql, run, kubernetes-engine), region Belgium (europe-west1)",
+  "e2_standard_2_hour": 0.0737,
+  "e2_standard_4_hour": 0.1474,
+  "spot_factor": 0.54,
+  "pd_balanced_gb_month": 0.10,
+  "gcs_standard_gb_month": 0.020,
+  "cloudsql_postgres_small_month": 9.37,
+  "gke_cluster_hour": 0.10,
+  "gke_free_tier_month": 74.40,
+  "cloud_run_vcpu_second": 0.000024,
+  "cloud_run_gib_second": 0.0000025,
+  "cloud_run_million_requests": 0.40
+}

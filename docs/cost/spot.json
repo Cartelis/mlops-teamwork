@@ -1,0 +1,39 @@
+{
+  "inputs": {
+    "requests": 1000000.0,
+    "avg_replicas": 1.5,
+    "pod_vcpu": 0.1,
+    "p50_ms": 9.0,
+    "storage_gb": 0.03,
+    "spot": true
+  },
+  "prices": {
+    "region": "europe-west1",
+    "currency": "USD",
+    "date": "2026-12-09"
+  },
+  "options": {
+    "vm-kind": {
+      "compute": 58.11,
+      "storage": 5.0,
+      "managed": 0.0,
+      "total_month": 63.11,
+      "per_million_requests": 63.11
+    },
+    "gke": {
+      "compute": 58.11,
+      "storage": 0.0,
+      "managed": 9.37,
+      "total_month": 67.48,
+      "per_million_requests": 67.48
+    },
+    "cloud-run": {
+      "compute": 54.44,
+      "storage": 0.0,
+      "managed": 9.37,
+      "total_month": 63.81,
+      "per_million_requests": 63.81
+    }
+  },
+  "cheapest": "vm-kind"
+}
