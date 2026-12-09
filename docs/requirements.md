@@ -1,4 +1,4 @@
-# Reikalavimai — v1.1
+# Reikalavimai — v1.2
 
 Problema: naujienų straipsnio sakinį klasifikuoti į „propaganda" (1) arba „ne propaganda" (0), kad turinio
 moderatoriai ir faktų tikrintojai greičiau rastų peržiūrėtinus sakinius (modelis siūlo, sprendžia žmogus).
@@ -18,7 +18,7 @@ Duomenys: Propaganda Techniques Corpus v2 (SemEval-2020 Task 11, Zenodo, CC BY 4
 | FR-7 | Mokymas vyksta K8s Job klasteryje; parametrai per ConfigMap, prisijungimai per Secret (ne Git'e). | `k8s/train-job.yaml`, `bash scripts/cluster.sh train`, Job `Complete`. |
 | FR-8 | Inferencijos API klasteryje (`/health`, `/predict`) krauna `models:/propaganda-classifier@champion`; `/health` rodo modelio versiją ir run'ą. | `k8s/api.yaml`, `src/serve.py`, `bash scripts/cluster.sh api`. |
 | FR-9 | CI: ruff + pytest + API vaizdo build/push į GHCR. | `.github/workflows/ci.yml`, žalias. |
-| FR-10 | CD su kokybės vartu: blogas modelis neregistruojamas ir nediegiamas; rollback per `@champion`. | `.github/workflows/cd.yml`; žalias ir raudonas paleidimai. |
+| FR-10 | CD su kokybės vartu: blogas modelis neregistruojamas ir nediegiamas; rollback per `@champion`. | `.github/workflows/cd.yml`; CD žalias 48277688854 (v3), raudonas 48280207260 (`gate: fail`, nieko neregistruota), žalias 48281356795 (v4). Rollback v2 → v1 + `rollout restart` (README). |
 | FR-11 | API eksportuoja Prometheus metrikas: užklausos pagal endpoint'ą ir statusą, vėlinimas, prognozės pagal klasę, paketo dydis. | `GET /metrics`; `tests/test_serve.py::test_metrics_endpoint`. |
 
 ## Nefunkciniai reikalavimai
@@ -32,13 +32,13 @@ Duomenys: Propaganda Techniques Corpus v2 (SemEval-2020 Task 11, Zenodo, CC BY 4
 | NFR-5 | 100% pateikiamų run'ų turi parametrus, Git bazę, duomenų ir kodo SHA256. | Patikrintas 1 run'as (`b65810e1…`): visos žymos yra. |
 | NFR-6 | Python 3.12, priklausomybės iš `uv.lock`, paleidimas atskiroje aplinkoje. | `uv sync --frozen`; „Paleidimas nuo nulio" (README) PASS. |
 | NFR-7 | — | Panaikintas: CLI vaizdo nebėra, vaizdo reikalavimas — NFR-12. |
-| NFR-8 | Publikavimo metu 0 CRITICAL Trivy radinių. | Dar neišmatuota (Trivy CI'je — planuojama). |
-| NFR-9 | `/predict` p95 ≤ 50 ms, 10 vienalaikių vartotojų. | Dar neišmatuota su PTC. |
-| NFR-10 | `/predict` p95 ≤ 50 ms, 40 vienalaikių vartotojų su HPA (1–3 Pod'ai). | Dar neišmatuota su PTC. |
-| NFR-11 | Kokybės vartas: test F1 ≥ 0.50, kitaip `register` nulūžta ir CD raudonas. | Žalias: F1 0.5498 (`gate: pass`); raudonas — dar neparodytas. |
+| NFR-8 | Publikavimo metu 0 CRITICAL Trivy radinių. | CI `trivy` job'as žalias (run 48280896623): 0 CRITICAL; ataskaita ir SBOM — CI artefaktas `security-reports`. |
+| NFR-9 | `/predict` p95 ≤ 50 ms, 10 vienalaikių vartotojų. | **16 ms** (Locust per port-forward, 30 s, 921 užklausa, 0 klaidų; 2026-12-09). |
+| NFR-10 | `/predict` p95 ≤ 50 ms, 40 vienalaikių vartotojų su HPA (1–3 Pod'ai). | **7 ms** (`bash scripts/cluster.sh load`: 120 s, 15 499 užklausos, 0 klaidų, 129 req/s); HPA 1 → 3 Pod'ai, kai CPU 234 % / 50 % (2026-12-09). |
+| NFR-11 | Kokybės vartas: test F1 ≥ 0.50, kitaip `register` nulūžta ir CD raudonas. | Žalias: F1 0.5498 (`gate: pass`, CD 48281356795). Raudonas: `gate.min_f1: 0.99` → `gate: fail f1=0.5498 < threshold=0.9900`, Job `Failed`, CD 48280207260 raudonas. |
 | NFR-12 | Inferencijos API vaizdas ≤500 MB, vartotojas ne root. | 437 MB (`docker image inspect`); UID 10001:10001. |
 
-Patikros: `metrics.json`, `models/run.json`, MLflow eksperimentas `propaganda`, `pytest` (6 testai, CI).
+Patikros: `metrics.json`, `models/run.json`, MLflow eksperimentas `propaganda`, `pytest` (11 testų, CI).
 Naujas įdiegimas gali trukti ilgiau dėl atsisiuntimų;
 reprodukcijos KPI neapima pirmo Python paketų parsisiuntimo iš interneto.
 
@@ -48,3 +48,4 @@ reprodukcijos KPI neapima pirmo Python paketų parsisiuntimo iš interneto.
 |---|---|---|
 | 1.0 | 2026-11-29 | Pradinis komandinio repo paruošimas (U2 pipeline'as kaip karkasas). |
 | 1.1 | 2026-12-09 | Modelio ir duomenų rinkimo pritaikymas temai: PTC v2 per DVC, sakinių 0/1 rinkinys, TF-IDF + LogReg, F1 vartas, Prometheus `/metrics` (FR-11). |
+| 1.2 | 2026-12-09 | Išmatuota: NFR-8 (Trivy), NFR-9/10 (p95, HPA), NFR-11 (žalias ir raudonas CD); FR-10 run ID. |
