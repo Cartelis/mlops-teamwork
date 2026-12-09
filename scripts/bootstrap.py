@@ -1,13 +1,15 @@
 import hashlib
 import subprocess
 import sys
+import os
 from pathlib import Path
 
 import yaml
 
 root = Path(__file__).resolve().parents[1]
 dvc = str(Path(sys.executable).with_name("dvc"))
-remote = root.parent / "mlops-u1-dvc-store"
+remote = Path(os.environ.get("DVC_STORE", root.parent / "mlops-u1-dvc-store"))
+# remote = root.parent / "mlops-u1-dvc-store"
 remote.mkdir(exist_ok=True)
 subprocess.run([dvc, "remote", "modify", "--local", "local", "url", str(remote)], cwd=root, check=True)
 raw = root / "data/raw/datasets-v2.tgz"

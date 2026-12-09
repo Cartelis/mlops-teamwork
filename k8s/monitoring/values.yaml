@@ -1,0 +1,15 @@
+grafana:
+  admin:
+    existingSecret: grafana-admin
+  sidecar:
+    dashboards: {enabled: true, label: grafana_dashboard}
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s                          # NFR: scrape ≤ 30 s
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources: {requests: {cpu: 100m, memory: 400Mi}}
+kubeEtcd: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}

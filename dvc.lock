@@ -7,14 +7,17 @@ stages:
       hash: md5
       md5: a67b730067e275da627ed6753586b98e
       size: 1142202
+      isexec: true
     - path: src/common.py
       hash: md5
-      md5: 3fb1e00cabfcdde5f8bf974e20a135c7
-      size: 2629
+      md5: ac144a9292c7f42be5088c80f2a24009
+      size: 2694
+      isexec: true
     - path: src/prepare.py
       hash: md5
-      md5: e2bf0e198f7c21ba363653bfaf900714
-      size: 2832
+      md5: 34633871bd33f76321c68c3123ec794c
+      size: 2905
+      isexec: true
     params:
       params.yaml:
         prepare.min_words: 3
@@ -25,10 +28,12 @@ stages:
       hash: md5
       md5: e66f7bdd485583eb7fc4f16b17772510
       size: 410253
+      isexec: true
     - path: data/processed/train.csv
       hash: md5
       md5: 072a6c615bfdaa2bbedd678968f12baf
       size: 1644626
+      isexec: true
   train:
     cmd: python src/train.py
     deps:
@@ -36,38 +41,46 @@ stages:
       hash: md5
       md5: 072a6c615bfdaa2bbedd678968f12baf
       size: 1644626
+      isexec: true
     - path: data/raw/datasets-v2.tgz
       hash: md5
       md5: a67b730067e275da627ed6753586b98e
       size: 1142202
+      isexec: true
     - path: models/best_params.json
       hash: md5
-      md5: 5389ec0c8103bd3b2ce4ec1336cc4831
-      size: 88
+      md5: 7abda77dbc2142e370388478cd1e92de
+      size: 86
+      isexec: true
     - path: src/common.py
       hash: md5
-      md5: 3fb1e00cabfcdde5f8bf974e20a135c7
-      size: 2629
+      md5: ac144a9292c7f42be5088c80f2a24009
+      size: 2694
+      isexec: true
     - path: src/model.py
       hash: md5
-      md5: 4dfa3a33d95c6111c05189686c2dcc04
-      size: 673
+      md5: 1b6b5a3f06f971e97e628a943bc0abd0
+      size: 685
+      isexec: true
     - path: src/train.py
       hash: md5
-      md5: 0bde7f6c11090bc3bfa34af601ecf833
-      size: 3220
+      md5: 186006dd65ab1dcc331f489a8f4e0145
+      size: 3296
+      isexec: true
     params:
       params.yaml:
         train.random_state: 42
     outs:
     - path: models/model.pkl
       hash: md5
-      md5: 8f00b2708dcce20522c729346b56e0a4
+      md5: be115a5be3b3deca26ef660ae8491a7c
       size: 781876
+      isexec: true
     - path: models/run.json
       hash: md5
-      md5: 489ec25b3ebadd64a616419b17c18213
+      md5: 948991c640a2e87aef484c444350cfd1
       size: 228
+      isexec: true
   evaluate:
     cmd: python src/evaluate.py
     deps:
@@ -75,27 +88,33 @@ stages:
       hash: md5
       md5: e66f7bdd485583eb7fc4f16b17772510
       size: 410253
+      isexec: true
     - path: models/model.pkl
       hash: md5
-      md5: 8f00b2708dcce20522c729346b56e0a4
+      md5: be115a5be3b3deca26ef660ae8491a7c
       size: 781876
+      isexec: true
     - path: models/run.json
       hash: md5
-      md5: 489ec25b3ebadd64a616419b17c18213
+      md5: 948991c640a2e87aef484c444350cfd1
       size: 228
+      isexec: true
     - path: src/common.py
       hash: md5
-      md5: 3fb1e00cabfcdde5f8bf974e20a135c7
-      size: 2629
+      md5: ac144a9292c7f42be5088c80f2a24009
+      size: 2694
+      isexec: true
     - path: src/evaluate.py
       hash: md5
-      md5: 51698b7896d455617790dcfb95b1961c
-      size: 1276
+      md5: f8768d2cc853247d552d7ca314ea5c74
+      size: 1311
+      isexec: true
     outs:
     - path: metrics.json
       hash: md5
       md5: fdfd516714595d80d02e50ea0627c43e
       size: 131
+      isexec: true
   hpo:
     cmd: python src/hpo.py
     deps:
@@ -103,18 +122,22 @@ stages:
       hash: md5
       md5: 072a6c615bfdaa2bbedd678968f12baf
       size: 1644626
+      isexec: true
     - path: src/common.py
       hash: md5
-      md5: 3fb1e00cabfcdde5f8bf974e20a135c7
-      size: 2629
+      md5: ac144a9292c7f42be5088c80f2a24009
+      size: 2694
+      isexec: true
     - path: src/hpo.py
       hash: md5
-      md5: acc676b6829e3c6fffd651171af7c4ec
-      size: 2415
+      md5: d4a3290ba03225584638b48b7df268ff
+      size: 2470
+      isexec: true
     - path: src/model.py
       hash: md5
-      md5: 4dfa3a33d95c6111c05189686c2dcc04
-      size: 673
+      md5: 1b6b5a3f06f971e97e628a943bc0abd0
+      size: 685
+      isexec: true
     params:
       params.yaml:
         hpo:
@@ -137,8 +160,9 @@ stages:
     outs:
     - path: models/best_params.json
       hash: md5
-      md5: 5389ec0c8103bd3b2ce4ec1336cc4831
-      size: 88
+      md5: 7abda77dbc2142e370388478cd1e92de
+      size: 86
+      isexec: true
   register:
     cmd: python src/quality_gate.py && python src/register.py
     deps:
@@ -146,22 +170,27 @@ stages:
       hash: md5
       md5: fdfd516714595d80d02e50ea0627c43e
       size: 131
+      isexec: true
     - path: models/run.json
       hash: md5
-      md5: 489ec25b3ebadd64a616419b17c18213
+      md5: 948991c640a2e87aef484c444350cfd1
       size: 228
+      isexec: true
     - path: src/common.py
       hash: md5
-      md5: 3fb1e00cabfcdde5f8bf974e20a135c7
-      size: 2629
+      md5: ac144a9292c7f42be5088c80f2a24009
+      size: 2694
+      isexec: true
     - path: src/quality_gate.py
       hash: md5
-      md5: 477fc0827a96a63e6bbd8a226bad61db
-      size: 507
+      md5: 25f70856c8189702b290e4ddf2682549
+      size: 526
+      isexec: true
     - path: src/register.py
       hash: md5
-      md5: 23a54d1499a5f2590c1b9f860613c7b7
-      size: 1078
+      md5: dd067e77fe5ad5986bbac08d8cb12c0f
+      size: 1112
+      isexec: true
     params:
       params.yaml:
         gate.min_f1: 0.5

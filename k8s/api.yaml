@@ -64,6 +64,8 @@ kind: Service
 metadata:
   name: propaganda-api
   namespace: propaganda
+  labels:
+    app: propaganda-api
 spec:
   selector:
     app: propaganda-api
