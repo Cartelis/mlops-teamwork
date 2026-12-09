@@ -35,5 +35,7 @@ jobs:
           docker build -f docker/Dockerfile --build-arg GIT_COMMIT="$GITHUB_SHA" -t "propaganda-api:$TAG" .
           kind load docker-image "propaganda-api:$TAG" --name propaganda
           K=".state/bin/kubectl -n propaganda"
+          # manifests from Git (securityContext, HPA, NetworkPolicy) first, then the new image
+          $K apply -f k8s/api.yaml -f k8s/hpa.yaml -f k8s/network-policy-api.yaml
           $K set image deployment/propaganda-api api="propaganda-api:$TAG"
           $K rollout status deployment/propaganda-api --timeout=180s
