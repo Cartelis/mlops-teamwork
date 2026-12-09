@@ -41,10 +41,10 @@ spec:
         - alert: PropagandaPredictionShift            # online dreifo proxy (vietoj FraudDataDrift)
           expr: |
             sum(rate(propaganda_predictions_total{label="1"}[15m]))
-              / sum(rate(propaganda_predictions_total[15m])) > 0.6
+              / sum(rate(propaganda_predictions_total[15m])) > 0.8
           for: 5m
           labels:
             severity: warning
           annotations:
-            summary: "Propagandos prognozių dalis > 60 % (train bazė ≈ X %)"
+            summary: "Propagandos prognozių dalis > 80 % (train bazė ≈ 31 %, Locust ≈ 66 %)"
             runbook: "docs/runbook.md#4-dreifas"

@@ -14,7 +14,7 @@ Dabartinis modelis: F1 0.55, precision 0.49, recall 0.63 (testo aibė).
 ## Ko reikia
 
 - Linux, macOS (arm64) arba Windows su WSL2 (Ubuntu 24.04); Docker (rekomenduoju ≥8 GB RAM Docker'iui)
-- Git, Python 3.12, [uv](https://docs.astral.sh/uv/), kind 0.33.0, Trivy
+- Git, Python 3.12, [uv](https://docs.astral.sh/uv/), kind 0.33.0, Trivy, Helm
 - GHCR publikavimui — GitHub CLI (`gh`)
 
 kubectl atskirai diegti nereikia: `install-tools.sh` parsisiunčia v1.34.11 į `.state/bin/`
@@ -66,6 +66,17 @@ ir patikrina jo SHA256. Visos komandos vykdomos projekto šaknyje.
    Sukuriamas vaizdas `propaganda-api:dev`, įkeliamas į kind, pritaikomi `k8s/api.yaml` ir `k8s/hpa.yaml`.
    Pakeitus `@champion`, tą pačią komandą paleisti iš naujo — Pod'as perkraus modelį. Patikra — skyriuje „API".
 
+6. Stebėsena (Prometheus, Grafana, alert'ai):
+
+   ```bash
+   bash scripts/cluster.sh monitoring
+   ```
+
+   Įdiegia kube-prometheus-stack į namespace `monitoring`, ServiceMonitor, 4 alert'ų taisykles ir Grafana
+   dashboard'ą „Propaganda API". Grafana slaptažodis sugeneruojamas ir laikomas Secret `grafana-admin`
+   bei `.state/cluster/grafana.env` (ne Git'e). Prieš tai turi veikti API (5 žingsnis).
+   Prieigai atskirame terminale: `bash scripts/cluster.sh forward-monitoring`.
+
 Jei projektas gautas ZIP archyvu (be `.git`), prieš 1 žingsnį paleisti `git init -b main`.
 
 ## Kur žiūrėti rezultatus
@@ -76,6 +87,8 @@ Jei projektas gautas ZIP archyvu (be `.git`), prieš 1 žingsnį paleisti `git i
 | HPO bandymai ir geriausi parametrai | MLflow run'as `hpo` (+ `trial-N`), `models/best_params.json` |
 | Paskutinio `dvc repro` metrikos ir run'as | `metrics.json`, `models/run.json` |
 | Klasterio būsena | `bash scripts/cluster.sh status` |
+| Grafana dashboard „Propaganda API" | http://127.0.0.1:3000 (admin, slaptažodis `.state/cluster/grafana.env`) |
+| Prometheus targets ir alert'ai | http://127.0.0.1:9090/targets, http://127.0.0.1:9090/alerts |
 
 ## Portai ir prisijungimai
 
@@ -85,6 +98,8 @@ Jei projektas gautas ZIP archyvu (be `.git`), prieš 1 žingsnį paleisti `git i
 | API | `127.0.0.1:8000` → Service `propaganda-api:80` (port-forward, žr. „API") | — |
 | PostgreSQL | `postgres:5432`, tik klasterio viduje | PVC `postgres-data` |
 | Kubernetes API | `.state/kubeconfig` | — |
+| Grafana | `127.0.0.1:3000` → Service `kps-grafana:80` (namespace `monitoring`) | — |
+| Prometheus | `127.0.0.1:9090` → `kps-kube-prometheus-stack-prometheus` | — |
 
 - MLflow be autentifikacijos; port-forward klauso tik `127.0.0.1`.
 - PostgreSQL slaptažodis sugeneruojamas per `cluster.sh up` ir laikomas Kubernetes
@@ -196,13 +211,39 @@ MLFLOW_TRACKING_URI=http://127.0.0.1:5002 uv run python -c "import mlflow; mlflo
 **Kur žiūrėti:** MLflow UI http://127.0.0.1:5002 — Experiments `propaganda` (run'ai `hpo` su
 `trial-N`, `tfidf-lr-…`), Models → `propaganda-classifier` (`@champion`).
 
+## Stebėsena ir alert'ai
+
+API eksportuoja Prometheus metrikas `/metrics` (`propaganda_api_requests_total`,
+`propaganda_api_request_duration_seconds`, `propaganda_predictions_total`, `propaganda_api_batch_size`).
+Prometheus jas renka kas 15 s per ServiceMonitor (`k8s/monitoring/servicemonitor.yaml`).
+
+```bash
+bash scripts/cluster.sh monitoring           # diegimas (vieną kartą)
+bash scripts/cluster.sh forward-monitoring   # Grafana 3000, Prometheus 9090 (atskirame terminale)
+bash scripts/cluster.sh load                 # apkrova, kad grafikai judėtų
+```
+
+Dashboard'as (`k8s/monitoring/dashboard-configmap.yaml`): pralaidumas, vėlinimas p50/p95/p99, klaidų dalis
+(5xx/4xx), propagandos prognozių dalis (online dreifo proxy), Pod'ų skaičius (HPA).
+
+Alert'ai (`k8s/monitoring/prometheus-rules.yaml`, matosi Prometheus UI → Alerts):
+
+| Alert | Sąlyga | Demo |
+|---|---|---|
+| `PropagandaApiHighLatencyP95` | `/predict` p95 > 50 ms 1 min | Locust su dideliais tekstais + `limits.cpu: 200m` |
+| `PropagandaApiHighErrorRate` | 5xx dalis > 1 % 2 min | — |
+| `PropagandaApiDown` | nėra veikiančio Pod'o 1 min | `kubectl -n propaganda scale deploy/propaganda-api --replicas=0` |
+| `PropagandaPredictionShift` | propagandos prognozių dalis > 80 % 5 min | — |
+
+Įrodymai: `docs/evidence/alert_firing_propaganda_api_down.png`, `docs/evidence/alert_firing_propaganda_api_high_latency_p95.png`.
+
 ## Struktūra
 
 ```
 src/       prepare, hpo, train, evaluate, quality_gate, register, serve (API), predict
 scripts/   klasteris, duomenys (bootstrap), reprodukcija, patikros, vaizdas, publikavimas
 docker/    inferencijos API, mokymo ir MLflow Dockerfile'ai
-k8s/       kind, namespace, PostgreSQL, MLflow, API + HPA, mokymo ir Locust Job'ai
+k8s/       kind, namespace, PostgreSQL, MLflow, API + HPA, mokymo ir Locust Job'ai, monitoring/ (Prometheus, Grafana, alert'ai)
 tests/     pytest (CI)
 .github/   CI ir CD workflow'ai
 docs/      reikalavimai, šaltiniai
