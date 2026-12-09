@@ -1,0 +1,26 @@
+{
+  "current": "shifted",
+  "drift_detected": true,
+  "drifted_features": [
+    "upper_ratio",
+    "exclam_count"
+  ],
+  "psi": {
+    "n_chars": 0.0161,
+    "n_words": 0.0242,
+    "avg_word_len": 0.0461,
+    "upper_ratio": 20.3235,
+    "exclam_count": 21.6405,
+    "question_count": 0.0048,
+    "quote_count": 0.0036,
+    "propaganda_probability": 0.0039
+  },
+  "psi_threshold": 0.25,
+  "reference_rows": 2971,
+  "current_rows": 1000,
+  "propaganda_share": {
+    "reference": 0.3968,
+    "current": 0.411
+  },
+  "evidently_html": "docs/drift/drift-report-shifted.html"
+}

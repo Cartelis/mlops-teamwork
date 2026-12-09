@@ -1,0 +1,23 @@
+{
+  "current": "dev",
+  "drift_detected": false,
+  "drifted_features": [],
+  "psi": {
+    "n_chars": 0.0227,
+    "n_words": 0.0288,
+    "avg_word_len": 0.0091,
+    "upper_ratio": 0.0234,
+    "exclam_count": 0.0063,
+    "question_count": 0.0041,
+    "quote_count": 0.0147,
+    "propaganda_probability": 0.0094
+  },
+  "psi_threshold": 0.25,
+  "reference_rows": 2971,
+  "current_rows": 2606,
+  "propaganda_share": {
+    "reference": 0.3968,
+    "current": 0.3711
+  },
+  "evidently_html": "docs/drift/drift-report-dev.html"
+}
