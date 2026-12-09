@@ -94,6 +94,25 @@ PY
   status)
     k get pods,deployments,services,pvc
     ;;
+  monitoring)
+    helm repo add prometheus-community https://prometheus-community.github.io/helm-charts >/dev/null
+    helm repo update >/dev/null
+    # Grafana slaptažodis — Secret, ne Git'e (.state/)
+    if ! "$KUBECTL" --kubeconfig "$KUBECONFIG_FILE" -n monitoring get secret grafana-admin >/dev/null 2>&1; then
+      "$KUBECTL" --kubeconfig "$KUBECONFIG_FILE" create namespace monitoring --dry-run=client -o yaml \
+        | "$KUBECTL" --kubeconfig "$KUBECONFIG_FILE" apply -f -
+      python3 -c "import secrets,pathlib,os; p=pathlib.Path('.state/cluster/grafana.env'); p.write_text('admin-user=admin\nadmin-password='+secrets.token_urlsafe(16)+'\n'); os.chmod(p,0o600)"
+      "$KUBECTL" --kubeconfig "$KUBECONFIG_FILE" -n monitoring create secret generic grafana-admin --from-env-file=.state/cluster/grafana.env
+    fi
+    helm --kubeconfig "$KUBECONFIG_FILE" upgrade --install kps prometheus-community/kube-prometheus-stack \
+      -n monitoring -f k8s/monitoring/values.yaml --wait --timeout 10m
+    k apply -f k8s/monitoring/servicemonitor.yaml -f k8s/monitoring/prometheus-rules.yaml
+    "$KUBECTL" --kubeconfig "$KUBECONFIG_FILE" -n monitoring apply -f k8s/monitoring/dashboard-configmap.yaml
+    ;;
+  forward-monitoring)
+    "$KUBECTL" --kubeconfig "$KUBECONFIG_FILE" -n monitoring port-forward --address 127.0.0.1 svc/kps-grafana 3000:80 &
+    "$KUBECTL" --kubeconfig "$KUBECONFIG_FILE" -n monitoring port-forward --address 127.0.0.1 svc/kps-kube-prometheus-stack-prometheus 9090:9090
+    ;;
   *)
     echo 'Usage: bash scripts/cluster.sh {up|forward|train|api|load|status}' >&2
     exit 2

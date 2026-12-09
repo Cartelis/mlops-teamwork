@@ -77,12 +77,17 @@ class PredictRequest(BaseModel):
 @app.middleware("http")
 async def observe(request: Request, call_next):
     start = time.perf_counter()
-    response = await call_next(request)
-    path = request.url.path
-    REQUESTS.labels(request.method, path, str(response.status_code)).inc()
-    if path in ("/predict", "/health"):
-        LATENCY.labels(path).observe(time.perf_counter() - start)
-    return response
+    status = 500  # jei call_next išmes išimtį, tai ir bus 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        route = request.scope.get("route")
+        path = route.path if route else "unmatched"  # riboja label'ų kiekį (nepažįstami keliai)
+        REQUESTS.labels(request.method, path, str(status)).inc()
+        if path in ("/predict", "/health"):
+            LATENCY.labels(path).observe(time.perf_counter() - start)
 
 @app.get("/metrics")
 def metrics():

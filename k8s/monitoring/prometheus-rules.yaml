@@ -1,0 +1,50 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: propaganda-api-alerts
+  namespace: propaganda
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: propaganda-api
+      rules:
+        - alert: PropagandaApiHighLatencyP95          # NFR: p95 ≤ 50 ms
+          expr: |
+            histogram_quantile(0.95,
+              sum(rate(propaganda_api_request_duration_seconds_bucket{endpoint="/predict"}[2m])) by (le)
+            ) > 0.05
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "/predict p95 > 50 ms"
+            runbook: "docs/runbook.md#1-propagandaapihighlatencyp95"
+        - alert: PropagandaApiHighErrorRate           # 5xx > 1 %
+          expr: |
+            sum(rate(propaganda_api_requests_total{endpoint="/predict",status=~"5.."}[5m]))
+              / sum(rate(propaganda_api_requests_total{endpoint="/predict"}[5m])) > 0.01
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "5xx dalis > 1 %"
+            runbook: "docs/runbook.md#2-propagandaapihigherrorrate"
+        - alert: PropagandaApiDown                    # nėra nė vieno gyvo Pod'o
+          expr: absent(up{service="propaganda-api"} == 1)
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Nėra veikiančio propaganda-api Pod'o"
+            runbook: "docs/runbook.md#3-propagandaapidown"
+        - alert: PropagandaPredictionShift            # online dreifo proxy (vietoj FraudDataDrift)
+          expr: |
+            sum(rate(propaganda_predictions_total{label="1"}[15m]))
+              / sum(rate(propaganda_predictions_total[15m])) > 0.6
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Propagandos prognozių dalis > 60 % (train bazė ≈ X %)"
+            runbook: "docs/runbook.md#4-dreifas"

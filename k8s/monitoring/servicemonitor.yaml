@@ -1,0 +1,6 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: propaganda-api, namespace: propaganda}
+spec:
+  selector: {matchLabels: {app: propaganda-api}}
+  endpoints: [{port: http, path: /metrics, interval: 15s, honorLabels: true}]

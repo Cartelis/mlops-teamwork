@@ -10,3 +10,4 @@ outs:
   size: 1142202
   hash: md5
   path: datasets-v2.tgz
+  isexec: true
