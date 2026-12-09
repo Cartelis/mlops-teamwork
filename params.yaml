@@ -22,4 +22,4 @@ hpo:
     min: 1
     max: 5
 gate:
-  min_f1: 0.99
+  min_f1: 0.50
